@@ -1,0 +1,49 @@
+name: Cập nhật report SEO hàng tuần
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"   # 01:00 UTC thứ Hai = 8:00 sáng thứ Hai giờ Việt Nam
+  workflow_dispatch:       # cho phép bấm nút "Run workflow" để chạy tay
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Lấy dữ liệu và xuất HTML
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          GSC_SITE: ${{ vars.GSC_SITE }}
+          GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
+          GOOGLE_APPLICATION_CREDENTIALS: credentials.json
+        run: |
+          printf '%s' "$GOOGLE_CREDENTIALS" > credentials.json
+          python build.py
+          rm -f credentials.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
