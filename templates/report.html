@@ -7,11 +7,13 @@
 <title>Report SEO – fpt.vn/tin-tuc</title>
 <script>
   // Áp dụng giao diện đã lưu trước khi vẽ trang (tránh nháy màu)
+  window.LS = {get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+               set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
   (function () {
-    var t = localStorage.getItem('seo-theme');
+    var t = LS.get('seo-theme');
     if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = t;
-    document.documentElement.dataset.palette = localStorage.getItem('seo-palette') || 'orange';
+    document.documentElement.dataset.palette = LS.get('seo-palette') || 'orange';
   })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
@@ -296,7 +298,7 @@ const rendered = {};
 function showTab(id) {
   document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + id));
   tabsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
-  localStorage.setItem('seo-tab', id);
+  LS.set('seo-tab', id);
   if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
   if (!rendered[id]) { rendered[id] = true; RENDER[id](); }
 }
@@ -371,14 +373,14 @@ const wkLabel = r => r.label.replace(/ \(.*\)/, '');
 
 // ------------------------------------------------------------ phạm vi dữ liệu
 const SCOPES = [['mine', 'Phần của tôi'], ['blog', 'Toàn blog /tin-tuc/'], ['site', 'Toàn fpt.vn']].filter(([k]) => (D.gsc_scoped[k] || []).length || (D.ga_scoped[k] || []).length);
-let scope = localStorage.getItem('seo-scope');
+let scope = LS.get('seo-scope');
 if (!SCOPES.some(x => x[0] === scope)) scope = 'mine';
 const scopeName = () => SCOPES.find(x => x[0] === scope)[1];
 const scopeCharts = [];
 function initScopeSegs() {
   document.querySelectorAll('[data-scope-seg]').forEach(el => {
     el.innerHTML = SCOPES.map(([k, n]) => `<button data-s="${k}">${n}</button>`).join('');
-    el.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; scope = b.dataset.s; localStorage.setItem('seo-scope', scope); syncScope(); scopeCharts.forEach(id => charts[id] && drawChart(id)); };
+    el.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; scope = b.dataset.s; LS.set('seo-scope', scope); syncScope(); scopeCharts.forEach(id => charts[id] && drawChart(id)); };
   });
   syncScope();
 }
@@ -662,8 +664,8 @@ function syncControls() {
   document.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.p === root.dataset.palette));
 }
 function redrawAll() { Object.keys(charts).forEach(drawChart); }
-themeBtn.onclick = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('seo-theme', root.dataset.theme); syncControls(); redrawAll(); };
-document.querySelectorAll('.swatch').forEach(s => s.onclick = () => { root.dataset.palette = s.dataset.p; localStorage.setItem('seo-palette', s.dataset.p); syncControls(); redrawAll(); });
+themeBtn.onclick = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; LS.set('seo-theme', root.dataset.theme); syncControls(); redrawAll(); };
+document.querySelectorAll('.swatch').forEach(s => s.onclick = () => { root.dataset.palette = s.dataset.p; LS.set('seo-palette', s.dataset.p); syncControls(); redrawAll(); });
 syncControls();
 initScopeSegs();
 
@@ -672,7 +674,7 @@ document.getElementById('subline').textContent = `Cập nhật ${D.meta.generate
 document.getElementById('sampleBanner').hidden = !D.meta.sample;
 document.getElementById('foot').innerHTML = `“Phần của tôi” = các bài có URL trong sheet Topic – Thanh. Nguồn: Google Sheet "Topic – Thanh", Google Search Console, GA4. Tự động cập nhật 8h sáng thứ Hai hàng tuần. Lần check thứ hạng: ${D.meta.checks.slice(0, 3).join(', ')}…`;
 const start = (location.hash || '').slice(1);
-showTab(TABS.some(t => t[0] === start) ? start : (localStorage.getItem('seo-tab') || 'overview'));
+showTab(TABS.some(t => t[0] === start) ? start : (LS.get('seo-tab') || 'overview'));
 </script>
 </body>
 </html>
