@@ -299,7 +299,7 @@ function showTab(id) {
   document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + id));
   tabsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
   LS.set('seo-tab', id);
-  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) {}
   if (!rendered[id]) { rendered[id] = true; RENDER[id](); }
 }
 TABS.forEach(([id, name]) => {
