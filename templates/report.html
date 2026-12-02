@@ -136,7 +136,27 @@ footer { max-width: 1280px; margin: 0 auto; padding: 4px 20px 30px; color: var(-
   .kpi .value { font-size: 21px; } .card { padding: 12px; }
   .chart-box { height: 240px; }
 }
+/* --- bản 2 --- */
+.filterbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 0 12px; }
+.filterbar .seg { margin: 0; }
+.filterbar select { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; font-weight: 600; }
+.filterbar .cmp { color: var(--text-2); font-size: 12.5px; }
+.filterbar .partial { color: var(--warn); font-weight: 600; font-size: 12px; }
+.summary { background: var(--accent-soft); color: var(--text); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; }
+.summary b { color: var(--accent-ink); }
+.kgroup + .kgroup { margin-top: 18px; }
+.kgroup h3 { font-size: 14px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+.kgroup h3 .dot { width: 10px; height: 10px; border-radius: 50%; }
+.kgroup .desc { margin-bottom: 8px; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 14px; flex-wrap: wrap; }
+.seg button { border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.kpi .label[title] { cursor: help; text-decoration: underline dotted var(--text-3); text-underline-offset: 3px; }
+th[title] { text-decoration: underline dotted var(--text-3); text-underline-offset: 3px; }
+.warnflag { color: var(--warn); font-weight: 700; cursor: help; }
+.chip .d { font-size: 11.5px; margin-left: 4px; }
 </style>
+
 </head>
 <body>
 <header class="top">
@@ -155,129 +175,131 @@ footer { max-width: 1280px; margin: 0 auto; padding: 4px 20px 30px; color: var(-
       </div>
     </div>
     <nav class="tabs" role="tablist" id="tabs"></nav>
+    <div class="filterbar">
+      <div class="seg" id="granSeg"></div>
+      <select id="periodSel" aria-label="Chọn kỳ"></select>
+      <span class="cmp" id="cmpText"></span>
+    </div>
   </div>
 </header>
 
 <main>
-  <div class="banner" id="sampleBanner" hidden>Đây là DỮ LIỆU MẪU để xem thử giao diện. Số liệu thật sẽ có sau khi cấp quyền Google.</div>
+  <div class="banner" id="sampleBanner" hidden>Đây là DỮ LIỆU MẪU để xem thử giao diện. Số liệu thật sẽ có sau lần chạy đầu tiên trên GitHub.</div>
 
   <section class="tab" id="tab-overview">
+    <div class="summary" id="sum-overview"></div>
     <div id="kpis"></div>
     <div class="chips" id="shareChips" style="margin-top:16px"></div>
     <div class="grid g2">
-      <div class="card">
-        <h2>3 điểm nổi bật</h2>
-        <p class="desc">Tự động rút ra từ số liệu tuần này.</p>
-        <ul class="hl" id="highlights"></ul>
-      </div>
-      <div class="card">
-        <h2>Số từ khóa Top 1–3 và Top 10 theo lần check</h2>
-        <p class="desc">Chỉ tính bài đã xuất bản trong sheet "Total bài viết".</p>
-        <div class="chart-box short"><canvas id="c-topline"></canvas></div>
-      </div>
+      <div class="card"><h2>3 điểm nổi bật</h2><p class="desc">Tự rút ra từ số liệu của kỳ đang chọn.</p><ul class="hl" id="highlights"></ul></div>
+      <div class="card"><h2>Từ khóa By Thanh trong Top 3 và Top 10</h2><p class="desc">Hạng cuối mỗi kỳ, theo vị trí trung bình trên Google Search Console.</p><div class="chart-box short"><canvas id="c-topline"></canvas></div></div>
     </div>
-    <div class="card">
-      <h2>Click từ Google theo tuần: phần của tôi và phần còn lại của blog</h2>
-      <p class="desc">Hai lớp chồng lên nhau, tổng chiều cao = toàn blog /tin-tuc/. Đường dọc đánh dấu tháng 9/2026, khi team bắt đầu.</p>
-      <div class="chart-box short"><canvas id="c-ov-clicks"></canvas></div>
-    </div>
-  </section>
-
-  <section class="tab" id="tab-progress">
-    <div class="chips" id="statusChips"></div>
-    <div class="card">
-      <h2>Số bài theo tuần, chia theo trạng thái</h2>
-      <p class="desc">Tuần tính theo ngày xuất bản; bài chưa xuất bản tính theo deadline.</p>
-      <div class="chart-box tall"><canvas id="c-progress"></canvas></div>
-    </div>
-    <div class="card">
-      <h2>Bài tồn: Cần sửa · Đợi duyệt · Đã order</h2>
-      <p class="desc">Sắp xếp theo số ngày quá deadline.</p>
-      <div id="t-backlog"></div>
-    </div>
-  </section>
-
-  <section class="tab" id="tab-ranking">
-    <div class="card">
-      <h2>Phân bố thứ hạng theo mốc check</h2>
-      <p class="desc">Mỗi cột là một lần check thứ hạng trong sheet.</p>
-      <div class="chart-box tall"><canvas id="c-rankdist"></canvas></div>
-    </div>
-    <div class="grid g2">
-      <div class="card"><h2>Từ khóa tăng mạnh</h2><p class="desc" id="moverDesc"></p><div id="t-up"></div></div>
-      <div class="card"><h2>Từ khóa giảm mạnh</h2><p class="desc">"—" là không có hạng (n/a).</p><div id="t-down"></div></div>
-    </div>
-    <div class="card">
-      <h2>Sắp lên Top 3 (đang hạng 4–10)</h2>
-      <p class="desc">Ưu tiên tối ưu các bài này: thêm nội dung, internal link, cải thiện title/meta.</p>
-      <div id="t-near"></div>
-    </div>
-  </section>
-
-  <section class="tab" id="tab-topic">
-    <div class="grid g2">
-      <div class="card"><h2>Click TB/bài theo nhóm (28 ngày)</h2><p class="desc">Click Google trung bình của mỗi bài đã xuất bản.</p><div class="chart-box"><canvas id="c-topic-click"></canvas></div></div>
-      <div class="card"><h2>% bài Top 3 theo nhóm</h2><p class="desc">Trên số bài đã xuất bản, ở lần check gần nhất.</p><div class="chart-box"><canvas id="c-topic-top3"></canvas></div></div>
-    </div>
-    <div class="card"><h2>So sánh nhóm</h2><p class="desc">Click/hiển thị: 4 tuần GSC gần nhất đủ dữ liệu. Phiên/chuyển đổi: GA4 cả năm.</p><div id="t-groups"></div></div>
-    <div class="card"><h2>Độ phủ Topic Cluster</h2><p class="desc">Số keyword trong sheet "Topic Cluster" đã có bài viết (khớp đúng chữ ở cột Keywords).</p><div id="t-coverage"></div></div>
-  </section>
-
-  <section class="tab" id="tab-pic">
-    <div class="grid g2">
-      <div class="card"><h2>Số bài theo PIC</h2><p class="desc">Chia theo nhóm trạng thái.</p><div class="chart-box"><canvas id="c-pic-count"></canvas></div></div>
-      <div class="card"><h2>Phiên TB/bài theo PIC (GA4, 2026)</h2><p class="desc">Chỉ tính bài đã xuất bản.</p><div class="chart-box"><canvas id="c-pic-traffic"></canvas></div></div>
-    </div>
-    <div class="card"><h2>Bảng PIC</h2><p class="desc">Tỷ lệ duyệt = (Đã duyệt + Đã sửa) / tổng số bài được giao.</p><div id="t-pics"></div></div>
+    <div class="card"><h2>Click từ Google: By Thanh và phần còn lại của blog</h2><p class="desc">Hai lớp chồng lên nhau, tổng chiều cao bằng toàn blog /tin-tuc/. Đường đứt đánh dấu tháng 9/2026, lúc team bắt đầu.</p><div class="chart-box short"><canvas id="c-ov-clicks"></canvas></div></div>
   </section>
 
   <section class="tab" id="tab-gsc">
+    <div class="summary" id="sum-gsc"></div>
     <div class="seg" data-scope-seg></div>
     <div class="grid g2">
-      <div class="card"><h2>Click theo tuần</h2><p class="desc" id="gscDesc"></p><div class="chart-box"><canvas id="c-gsc-clicks"></canvas></div></div>
-      <div class="card"><h2>Hiển thị theo tuần</h2><p class="desc">Số lần bài xuất hiện trên Google.</p><div class="chart-box"><canvas id="c-gsc-impr"></canvas></div></div>
-      <div class="card"><h2>CTR theo tuần</h2><p class="desc">Click ÷ hiển thị.</p><div class="chart-box"><canvas id="c-gsc-ctr"></canvas></div></div>
-      <div class="card"><h2>Vị trí trung bình theo tuần</h2><p class="desc">Càng thấp càng tốt (trục đảo ngược).</p><div class="chart-box"><canvas id="c-gsc-pos"></canvas></div></div>
+      <div class="card"><h2>Click</h2><p class="desc" id="gscDesc"></p><div class="chart-box"><canvas id="c-gsc-c"></canvas></div></div>
+      <div class="card"><h2>Hiển thị</h2><p class="desc">Số lần trang xuất hiện trên kết quả Google.</p><div class="chart-box"><canvas id="c-gsc-i"></canvas></div></div>
+      <div class="card"><h2>CTR</h2><p class="desc">Click ÷ hiển thị.</p><div class="chart-box"><canvas id="c-gsc-ctr"></canvas></div></div>
+      <div class="card"><h2>Vị trí trung bình</h2><p class="desc">Càng thấp càng tốt (trục đảo ngược).</p><div class="chart-box"><canvas id="c-gsc-pos"></canvas></div></div>
     </div>
     <div class="card"><h2>Bài hiển thị cao nhưng CTR thấp</h2><p class="desc" id="lowCtrDesc"></p><div id="t-lowctr"></div></div>
     <div class="card"><h2>Truy vấn mới</h2><p class="desc" id="newQDesc"></p><div id="t-newq"></div></div>
   </section>
 
   <section class="tab" id="tab-ga4">
+    <div class="summary" id="sum-ga4"></div>
     <div class="seg" data-scope-seg></div>
     <div class="grid g2">
-      <div class="card"><h2>Phiên theo tuần</h2><p class="desc">Phiên bắt đầu từ trang /tin-tuc/ (landing page).</p><div class="chart-box"><canvas id="c-ga-sessions"></canvas></div></div>
-      <div class="card"><h2>Thời gian tương tác TB mỗi phiên (giây)</h2><p class="desc">userEngagementDuration ÷ sessions.</p><div class="chart-box"><canvas id="c-ga-eng"></canvas></div></div>
-      <div class="card"><h2>Chuyển đổi (key events) theo tuần</h2><p class="desc">Tổng số sự kiện chính trong GA4.</p><div class="chart-box"><canvas id="c-ga-conv"></canvas></div></div>
-      <div class="card"><h2>Tỷ lệ chuyển đổi theo tuần</h2><p class="desc">Key events ÷ phiên.</p><div class="chart-box"><canvas id="c-ga-rate"></canvas></div></div>
+      <div class="card"><h2>Phiên</h2><p class="desc">Phiên bắt đầu từ trang thuộc phạm vi đang chọn (landing page).</p><div class="chart-box"><canvas id="c-ga-s"></canvas></div></div>
+      <div class="card"><h2>Thời gian tương tác TB mỗi phiên</h2><p class="desc">Tổng thời gian tương tác ÷ số phiên.</p><div class="chart-box"><canvas id="c-ga-eng"></canvas></div></div>
+      <div class="card"><h2>Chuyển đổi (key events)</h2><p class="desc">Tổng số sự kiện chính trong GA4.</p><div class="chart-box"><canvas id="c-ga-conv"></canvas></div></div>
+      <div class="card"><h2>Tỷ lệ chuyển đổi</h2><p class="desc">Key events ÷ phiên.</p><div class="chart-box"><canvas id="c-ga-rate"></canvas></div></div>
     </div>
-    <div class="card"><h2>Bài của tôi mang về nhiều chuyển đổi nhất (2026)</h2><div id="t-topconv"></div></div>
+    <div class="card"><h2>Bài By Thanh mang về nhiều chuyển đổi nhất trong kỳ</h2><div id="t-topconv"></div></div>
+  </section>
+
+  <section class="tab" id="tab-ranking">
+    <div class="summary" id="sum-ranking"></div>
+    <div class="chips" id="rankChips"></div>
+    <div class="card"><h2>Phân bố thứ hạng theo thời gian</h2><p class="desc">Hạng của từ khóa chính mỗi bài (vị trí trung bình GSC), lấy ở cuối mỗi kỳ.</p><div class="chart-box tall"><canvas id="c-rankdist"></canvas></div></div>
+    <div class="grid g2">
+      <div class="card"><h2>Từ khóa tăng mạnh</h2><p class="desc" id="moverDesc"></p><div id="t-up"></div></div>
+      <div class="card"><h2>Từ khóa giảm mạnh</h2><p class="desc">"—" là chưa có hạng trên Google.</p><div id="t-down"></div></div>
+    </div>
+    <div class="card"><h2>Sắp lên Top 3 (đang hạng 4–10)</h2><p class="desc">Nên ưu tiên tối ưu: bổ sung nội dung, internal link, cải thiện title/meta.</p><div id="t-near"></div></div>
+    <div class="card"><h2>Từ khóa đang để trang khác xếp hạng</h2><p class="desc">Google đang ưu tiên một URL khác thay vì bài viết của từ khóa này (có thể trùng nội dung, nên kiểm tra).</p><div id="t-cannibal"></div></div>
+  </section>
+
+  <section class="tab" id="tab-internet">
+    <div class="summary" id="sum-internet"></div>
+    <div class="chips" id="netChips"></div>
+    <div class="card"><h2>Hiệu quả theo dạng bài</h2><p class="desc">Dạng bài được tự nhận diện từ từ khóa (là gì, so sánh, cách/hướng dẫn, lỗi, top/review). ▲▼ so với kỳ trước.</p><div id="t-intent"></div></div>
+    <div class="grid g2">
+      <div class="card"><h2>Click theo dạng bài</h2><p class="desc">Theo từng kỳ.</p><div class="chart-box"><canvas id="c-net-click"></canvas></div></div>
+      <div class="card"><h2>Click TB mỗi bài theo dạng</h2><p class="desc">Trong kỳ đang chọn, chỉ tính bài đã xuất bản.</p><div class="chart-box"><canvas id="c-net-per"></canvas></div></div>
+    </div>
+    <div class="card"><h2>Bài Audit: trước và sau khi cập nhật</h2><p class="desc" id="auditDesc"></p><div id="t-audit"></div></div>
+    <div class="card"><h2>Tất cả bài Internet</h2><p class="desc">Số liệu trong kỳ đang chọn.</p><div id="t-net"></div></div>
+  </section>
+
+  <section class="tab" id="tab-topic">
+    <div class="summary" id="sum-topic"></div>
+    <div class="grid g2">
+      <div class="card"><h2>Click TB mỗi bài theo nhóm</h2><p class="desc">Trong kỳ đang chọn.</p><div class="chart-box"><canvas id="c-topic-click"></canvas></div></div>
+      <div class="card"><h2>% bài Top 3 theo nhóm</h2><p class="desc">Cuối kỳ đang chọn, trên số bài đã xuất bản.</p><div class="chart-box"><canvas id="c-topic-top3"></canvas></div></div>
+    </div>
+    <div class="card"><h2>So sánh nhóm</h2><div id="t-groups"></div></div>
+    <div class="card"><h2>Độ phủ Topic Cluster</h2><p class="desc">Số keyword trong sheet "Topic Cluster" đã có bài viết (khớp đúng chữ ở cột Keywords).</p><div id="t-coverage"></div></div>
+  </section>
+
+  <section class="tab" id="tab-progress">
+    <div class="summary" id="sum-progress"></div>
+    <div class="chips" id="progChips"></div>
+    <div class="card"><h2>Số bài theo kỳ, chia theo trạng thái</h2><p class="desc">Bài đã xuất bản tính theo ngày xuất bản; bài chưa xuất bản tính theo deadline.</p><div class="chart-box tall"><canvas id="c-progress"></canvas></div></div>
+    <div class="card"><h2>Bài tồn hiện tại: Cần sửa · Đợi duyệt · Đã order</h2><p class="desc">Trạng thái mới nhất trong sheet (không phụ thuộc kỳ), xếp theo số ngày quá deadline.</p><div id="t-backlog"></div></div>
+  </section>
+
+  <section class="tab" id="tab-pic">
+    <div class="summary" id="sum-pic"></div>
+    <div class="card"><h2>PIC trong kỳ</h2><p class="desc">Bài được giao = bài có deadline trong kỳ. Tỷ lệ duyệt = (Đã duyệt + Đã sửa) ÷ bài được giao. Phiên TB/bài = phiên trong kỳ của các bài PIC đã xuất bản.</p><div id="t-pics"></div></div>
+    <div class="grid g2">
+      <div class="card"><h2>Số bài được giao theo tháng</h2><p class="desc">Mỗi cột là một tháng; bạn đã nghỉ chỉ xuất hiện ở các tháng có bài.</p><div class="chart-box tall"><canvas id="c-pic-month"></canvas></div></div>
+      <div class="card"><h2>Bảng PIC × tháng</h2><p class="desc">Số bài được giao / số bài đã duyệt.</p><div id="t-picmonth"></div></div>
+    </div>
   </section>
 
   <section class="tab" id="tab-articles">
     <div class="card">
       <h2>Tất cả bài viết</h2>
-      <p class="desc">Ghép sheet + GSC (4 tuần gần nhất) + GA4 (cả năm) + Leads theo URL. Bấm tiêu đề cột để sắp xếp.</p>
+      <p class="desc">Ghép sheet + GSC + GA4 + Leads theo URL; số click/phiên là của kỳ đang chọn. Bấm tiêu đề cột để sắp xếp.</p>
       <div id="t-articles"></div>
     </div>
   </section>
 
   <section class="tab" id="tab-leads">
+    <div class="summary" id="sum-leads"></div>
     <div class="chips" id="leadChips"></div>
     <div class="grid g2">
       <div class="card"><h2>KHTN theo nhóm bài</h2><p class="desc" id="leadDesc"></p><div class="chart-box short"><canvas id="c-leads"></canvas></div></div>
       <div class="card"><h2>Tổng hợp theo nhóm</h2><div id="t-leadgroups"></div></div>
     </div>
-    <div class="card"><h2>Bài viết mang về khách hàng</h2><p class="desc">Bài nhóm Internet được xếp lên đầu.</p><div id="t-leads"></div></div>
+    <div class="card"><h2>Bài viết mang về khách hàng</h2><p class="desc">Bài nhóm Internet được xếp lên đầu. Leads lấy theo khoảng thời gian cố định trong sheet Leads.</p><div id="t-leads"></div></div>
   </section>
 </main>
 <footer id="foot"></footer>
 
 <script>
+{
 const D = /*__DATA__*/null;
+const W = D.weeks, NW = W.length;
 
-// ------------------------------------------------------------ định dạng
+// ============================================================ định dạng
 const nf = new Intl.NumberFormat('vi-VN');
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const fmt = {
   int: v => v == null ? '—' : nf.format(Math.round(v)),
   pct: v => v == null ? '—' : (v * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1, minimumFractionDigits: 1}) + '%',
@@ -285,117 +307,181 @@ const fmt = {
   dec: v => v == null ? '—' : v.toLocaleString('vi-VN', {maximumFractionDigits: 1, minimumFractionDigits: 1}),
   sec: v => v == null ? '—' : (v >= 60 ? Math.floor(v / 60) + 'p ' + Math.round(v % 60) + 's' : Math.round(v) + 's'),
   txt: v => v == null || v === '' ? '—' : esc(v),
+  date: v => v ? v.split('-').reverse().join('/') : '—',
 };
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const shortUrl = u => (u || '').replace(/^https?:\/\/(www\.)?fpt\.vn/, '');
+const dmy = s => { const [y, m, d] = s.split('-'); return `${+d}/${+m}`; };
+const GLOSS = {
+  'Click': 'Số lần người dùng bấm vào kết quả Google để vào trang.',
+  'Hiển thị': 'Số lần trang xuất hiện trên kết quả tìm kiếm Google.',
+  'CTR': 'Tỷ lệ click = click ÷ hiển thị.',
+  'Vị trí TB': 'Vị trí trung bình trên Google, càng nhỏ càng tốt.',
+  'Phiên': 'Số phiên truy cập (GA4) bắt đầu từ trang thuộc phạm vi.',
+  'Chuyển đổi': 'Số key event trong GA4 (đăng ký, gọi điện, để lại thông tin…).',
+  'Bài xuất bản': 'Số bài có ngày xuất bản trong kỳ.',
+  'KW Top 3': 'Số từ khóa chính có vị trí ≤ 3 ở cuối kỳ (GSC).',
+  'KW Top 10': 'Số từ khóa chính có vị trí ≤ 10 ở cuối kỳ (GSC).',
+  'KHTN': 'Khách hàng tiềm năng ghi nhận trong sheet Leads.',
+};
+const delta = (cur, prev, better) => {
+  if (cur == null || prev == null || prev === 0) return '';
+  const ch = (cur - prev) / Math.abs(prev), flat = Math.abs(ch) < 0.005, good = (ch > 0) === (better !== 'down');
+  return `<span class="delta ${flat ? 'flat' : good ? 'good' : 'bad'}">${flat ? '■' : ch > 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1})}%</span>`;
+};
+const dtext = (cur, prev) => {
+  if (cur == null || prev == null || prev === 0) return '';
+  const ch = (cur - prev) / Math.abs(prev);
+  return (ch >= 0 ? 'tăng ' : 'giảm ') + Math.abs(ch * 100).toLocaleString('vi-VN', {maximumFractionDigits: 0}) + '%';
+};
 
-// ------------------------------------------------------------ tabs
-const TABS = [['overview','Tổng quan'],['progress','Tiến độ'],['ranking','Ranking'],['topic','Topic'],['pic','PIC'],
-              ['gsc','GSC'],['ga4','GA4'],['articles','Bài viết'],['leads','Leads']];
+// ============================================================ kỳ thời gian
+const GRANS = [['week', 'Tuần'], ['month', 'Tháng'], ['year', 'Năm']];
+const pad = n => String(n).padStart(2, '0');
+// Tuần dùng số liệu theo tuần ISO; tháng/năm dùng số liệu theo tháng dương lịch (so sánh chính xác).
+// p.wk = các tuần thuộc kỳ (dùng cho thứ hạng: lấy hạng tuần cuối của kỳ).
+const MO = D.months;
+function buildPeriods(g) {
+  const src = g === 'week' ? W : MO, map = new Map();
+  src.forEach((x, i) => {
+    const key = g === 'week' ? x.w : g === 'month' ? x.m : String(x.y);
+    if (!map.has(key)) map.set(key, {key, idx: [], src: g === 'week' ? 'w' : 'm'});
+    map.get(key).idx.push(i);
+  });
+  return [...map.values()].map(p => {
+    const f = src[p.idx[0]], l = src[p.idx[p.idx.length - 1]];
+    p.label = g === 'week' ? `Tuần ${f.n} (${dmy(f.s)}–${dmy(f.e)})` : g === 'month' ? `Tháng ${+p.key.slice(5)}/${p.key.slice(0, 4)}` : `Năm ${p.key}`;
+    p.short = g === 'week' ? `T${f.n}` : g === 'month' ? `Th${+p.key.slice(5)}` : p.key;
+    p.gc = p.idx.every(i => src[i].gc); p.ac = p.idx.every(i => src[i].ac);
+    p.start = f.s; p.end = l.e;
+    p.wk = g === 'week' ? p.idx : W.map((w, i) => i).filter(i => W[i].e >= p.start && W[i].e <= p.end);
+    return p;
+  });
+}
+const PERIODS = Object.fromEntries(GRANS.map(([g]) => [g, buildPeriods(g)]));
+let gran = LS.get('seo-gran'); if (!PERIODS[gran]) gran = 'month';
+let pkey = LS.get('seo-period-' + gran);
+function defaultKey(g) { const ps = PERIODS[g]; const done = ps.filter(p => p.gc); return (done.length ? done[done.length - 1] : ps[ps.length - 1]).key; }
+if (!PERIODS[gran].some(p => p.key === pkey)) pkey = defaultKey(gran);
+const cur = () => PERIODS[gran].find(p => p.key === pkey);
+const prevP = () => { const ps = PERIODS[gran], i = ps.findIndex(p => p.key === pkey); return i > 0 ? ps[i - 1] : null; };
+// Biểu đồ xu hướng: chia theo tuần nếu đang xem tuần, theo tháng nếu xem tháng/năm
+const buckets = () => PERIODS[gran === 'week' ? 'week' : 'month'];
+const bucketOfCur = () => { const b = buckets(), c = cur(), e = c.end < D.meta.today ? c.end : D.meta.today; return b.findIndex(x => x.start <= e && e <= x.end); };
+const teamBucket = () => buckets().findIndex(b => b.end >= D.meta.team_start);
+
+// ============================================================ cộng dồn
+const sum = (arr, idx) => { let t = null; for (const i of idx) if (arr[i] != null) t = (t || 0) + arr[i]; return t; };
+function agg(scope, p) {
+  const S = (p.src === 'm' ? D.mseries : D.series)[scope], idx = p.idx; if (!S) return null;
+  const c = sum(S.c, idx), i = sum(S.i, idx), pw = sum(S.pw, idx), s = sum(S.s, idx), eng = sum(S.eng, idx), conv = sum(S.conv, idx);
+  return {c, i, ctr: c != null && i ? c / i : null, pos: pw != null && i ? pw / i : null, s, u: sum(S.u, idx), v: sum(S.v, idx),
+          eng: eng != null && s ? eng / s : null, conv, rate: conv != null && s ? conv / s : null};
+}
+function aggArt(a, p) {
+  let c = 0, i = 0, pw = 0, s = 0, conv = 0, eng = 0, hasG = false, hasA = false;
+  const G = p.src === 'm' ? a.gm : a.g, AA = p.src === 'm' ? a.am : a.a;
+  for (const k of p.idx) {
+    const g = G[k]; if (g) { c += g[0]; i += g[1]; pw += g[2]; hasG = true; }
+    const x = AA[k]; if (x) { s += x[0]; conv += x[1]; eng += x[2]; hasA = true; }
+  }
+  return {c: hasG ? c : (a.url ? 0 : null), i: hasG ? i : (a.url ? 0 : null), ctr: i ? c / i : null, pos: i ? pw / i : null,
+          s: hasA ? s : (a.url ? 0 : null), conv: hasA ? conv : (a.url ? 0 : null), eng: s ? eng / s : null};
+}
+// Hạng cuối kỳ: lấy tuần gần nhất trong kỳ có dữ liệu
+function rankAt(obj, p) { const idx = p && (p.wk || p.idx); if (!idx) return null; for (let j = idx.length - 1; j >= 0; j--) { const v = obj[idx[j]]; if (v != null) return v; } return null; }
+const isPub = (a, endIso) => a.url && a.pub && a.pub <= endIso;
+const inP = (iso, p) => iso && iso >= p.start && iso <= p.end;
+
+// ============================================================ tabs
+const TABS = [['overview','Tổng quan'],['gsc','GSC'],['ga4','GA4'],['ranking','Ranking'],['internet','Internet'],['topic','Topic'],
+              ['progress','Tiến độ'],['pic','PIC'],['articles','Bài viết'],['leads','Leads']];
 const tabsEl = document.getElementById('tabs');
+let activeTab = null;
 const rendered = {};
 function showTab(id) {
+  activeTab = id;
   document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + id));
   tabsEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === id));
   LS.set('seo-tab', id);
   try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) {}
-  if (!rendered[id]) { rendered[id] = true; RENDER[id](); }
+  if (rendered[id] !== stamp()) { rendered[id] = stamp(); RENDER[id](); }
 }
+const stamp = () => gran + '|' + pkey + '|' + scope;
 TABS.forEach(([id, name]) => {
   const b = document.createElement('button');
-  b.textContent = name; b.dataset.t = id; b.setAttribute('role', 'tab');
-  b.onclick = () => showTab(id);
+  b.textContent = name; b.dataset.t = id; b.setAttribute('role', 'tab'); b.onclick = () => showTab(id);
   tabsEl.appendChild(b);
 });
 
-// ------------------------------------------------------------ biểu đồ
-const charts = {};
-const chartDefs = {};
+// ============================================================ biểu đồ
+const charts = {}, chartDefs = {};
 function chart(id, build) { chartDefs[id] = build; drawChart(id); }
 function drawChart(id) {
   if (charts[id]) charts[id].destroy();
   const el = document.getElementById(id);
-  if (!el || !window.Chart) return;
-  charts[id] = new Chart(el, build(chartDefs[id]()));
+  if (!el || !window.Chart || !chartDefs[id]) return;
+  charts[id] = new Chart(el, buildCfg(chartDefs[id]()));
 }
-function build(cfg) {
-  const text2 = css('--text-2'), grid = css('--grid');
-  Chart.defaults.font.family = css('--font');
-  Chart.defaults.locale = 'vi-VN';
-  Chart.defaults.color = text2;
+function buildCfg(cfg) {
+  Chart.defaults.font.family = css('--font'); Chart.defaults.color = css('--text-2'); Chart.defaults.locale = 'vi-VN';
   const o = cfg.options = cfg.options || {};
   o.responsive = true; o.maintainAspectRatio = false;
   o.interaction = o.interaction || {mode: 'index', intersect: false};
+  const f = cfg._fmt || fmt.int;
   o.plugins = Object.assign({
     legend: {display: (cfg.data.datasets || []).length > 1, position: 'bottom', labels: {usePointStyle: true, boxWidth: 8, boxHeight: 8}},
     tooltip: {backgroundColor: css('--surface'), titleColor: css('--text'), bodyColor: css('--text'), borderColor: css('--border'),
               borderWidth: 1, padding: 10, usePointStyle: true, boxWidth: 8, boxHeight: 8,
-              callbacks: {label: c => ' ' + (c.dataset.label ? c.dataset.label + ': ' : '') + (cfg._fmt || fmt.int)(c.raw)}}
+              callbacks: {label: c => ' ' + (c.dataset.label ? c.dataset.label + ': ' : '') + f(c.raw)}}
   }, o.plugins || {});
   o.scales = o.scales || {};
   for (const ax of Object.values(o.scales)) {
-    ax.grid = Object.assign({color: grid, drawTicks: false}, ax.grid || {});
+    ax.grid = Object.assign({color: css('--grid'), drawTicks: false}, ax.grid || {});
     ax.border = {display: false};
     ax.ticks = Object.assign({padding: 6}, ax.ticks || {});
   }
   cfg.plugins = (cfg.plugins || []).concat([markerPlugin]);
   return cfg;
 }
-// Đường dọc đánh dấu mốc team bắt đầu
+// Đường đứt = team bắt đầu ; dải mờ = kỳ đang chọn
 const markerPlugin = {
   id: 'marker',
+  beforeDatasetsDraw(c) {
+    const m = c.options.plugins.marker; if (!m || m.sel == null || m.sel < 0) return;
+    const x = c.scales.x, w = (x.getPixelForValue(1) - x.getPixelForValue(0)) || 20, px = x.getPixelForValue(m.sel);
+    const ctx = c.ctx; ctx.save(); ctx.fillStyle = css('--accent-soft'); ctx.globalAlpha = .7;
+    ctx.fillRect(px - w / 2, c.chartArea.top, w, c.chartArea.bottom - c.chartArea.top); ctx.restore();
+  },
   afterDatasetsDraw(c) {
-    const idx = c.options.plugins.marker && c.options.plugins.marker.index;
-    if (idx == null || idx < 0) return;
-    const x = c.scales.x.getPixelForValue(idx), {top, bottom} = c.chartArea, ctx = c.ctx;
+    const m = c.options.plugins.marker; if (!m || m.team == null || m.team < 0) return;
+    const x = c.scales.x.getPixelForValue(m.team), {top, bottom} = c.chartArea, ctx = c.ctx;
     ctx.save(); ctx.strokeStyle = css('--text-3'); ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
     ctx.setLineDash([]); ctx.fillStyle = css('--text-2'); ctx.font = '600 11px ' + css('--font');
-    ctx.textAlign = x > c.chartArea.right - 120 ? 'right' : 'left';
-    ctx.fillText(c.options.plugins.marker.label || 'Team bắt đầu', x + (ctx.textAlign === 'right' ? -6 : 6), top + 12);
-    ctx.restore();
+    ctx.textAlign = x > c.chartArea.right - 110 ? 'right' : 'left';
+    ctx.fillText('Team bắt đầu', x + (ctx.textAlign === 'right' ? -6 : 6), top + 12); ctx.restore();
   }
 };
 const SER = () => ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'].map(css);
-function lineDS(label, data, color, opts) {
-  return Object.assign({label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0,
-    pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: css('--surface'), tension: .25}, opts || {});
-}
-function barDS(label, data, color, opts) {
-  return Object.assign({label, data, backgroundColor: color, borderColor: css('--surface'), borderWidth: 1,
-    borderRadius: 4, borderSkipped: false, maxBarThickness: 36}, opts || {});
-}
-// Tuần chưa đủ dữ liệu vẽ nét đứt
-const dashIncomplete = rows => ({segment: {borderDash: ctx => rows[ctx.p1DataIndex] && !rows[ctx.p1DataIndex].complete ? [5, 4] : undefined}});
-const teamIdx = rows => rows.findIndex(r => r.week >= D.meta.team_week);
-const wkLabel = r => r.label.replace(/ \(.*\)/, '');
-
-// ------------------------------------------------------------ phạm vi dữ liệu
-const SCOPES = [['mine', 'Phần của tôi'], ['blog', 'Toàn blog /tin-tuc/'], ['site', 'Toàn fpt.vn']].filter(([k]) => (D.gsc_scoped[k] || []).length || (D.ga_scoped[k] || []).length);
-let scope = LS.get('seo-scope');
-if (!SCOPES.some(x => x[0] === scope)) scope = 'mine';
-const scopeName = () => SCOPES.find(x => x[0] === scope)[1];
-const scopeCharts = [];
-function initScopeSegs() {
-  document.querySelectorAll('[data-scope-seg]').forEach(el => {
-    el.innerHTML = SCOPES.map(([k, n]) => `<button data-s="${k}">${n}</button>`).join('');
-    el.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; scope = b.dataset.s; LS.set('seo-scope', scope); syncScope(); scopeCharts.forEach(id => charts[id] && drawChart(id)); };
-  });
-  syncScope();
-}
-function syncScope() {
-  document.querySelectorAll('[data-scope-seg] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === scope));
-  document.querySelectorAll('[data-scope-name]').forEach(e => e.textContent = scopeName());
+const lineDS = (label, data, color, opts) => Object.assign({label, data, borderColor: color, backgroundColor: color, borderWidth: 2,
+  pointRadius: 0, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: css('--surface'), tension: .25, spanGaps: true}, opts || {});
+const barDS = (label, data, color, opts) => Object.assign({label, data, backgroundColor: color, borderColor: css('--surface'), borderWidth: 1,
+  borderRadius: 4, borderSkipped: false, maxBarThickness: 36}, opts || {});
+const dashPartial = (bs, key) => ({segment: {borderDash: ctx => bs[ctx.p1DataIndex] && !bs[ctx.p1DataIndex][key] ? [5, 4] : undefined}});
+function trendOpts(bs, key, y, extra) {
+  return Object.assign({plugins: {marker: {team: teamBucket(), sel: bucketOfCur()},
+      tooltip: {callbacks: {title: c => bs[c[0].dataIndex].label + (bs[c[0].dataIndex][key] ? '' : ' · chưa đủ dữ liệu')}}},
+    scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 12, autoSkip: true}}, y: Object.assign({beginAtZero: true}, y || {})}}, extra || {});
 }
 
-// ------------------------------------------------------------ bảng
+// ============================================================ bảng
 function table(elId, cols, rows, opt) {
   opt = Object.assign({pageSize: 15, search: false, filters: [], sort: null, empty: 'Không có dữ liệu.'}, opt || {});
   const root = document.getElementById(elId);
   const st = {q: '', f: {}, sort: opt.sort ? opt.sort[0] : null, dir: opt.sort ? opt.sort[1] : -1, page: 0};
   let html = '';
-  if (opt.search || opt.filters.length) {
+  if (opt.search || opt.filters.length || opt.csv) {
     html += '<div class="tbl-tools">';
     if (opt.search) html += `<input type="search" placeholder="${opt.search}" data-q>`;
     for (const f of opt.filters) {
@@ -423,7 +509,7 @@ function table(elId, cols, rows, opt) {
     return r;
   };
   function draw() {
-    thead.innerHTML = cols.map(c => `<th class="${c.num ? 'num' : ''}" data-k="${c.sortKey || c.key}" title="${c.title || ''}">${c.label}${st.sort === (c.sortKey || c.key) ? ` <span class="arr">${st.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('');
+    thead.innerHTML = cols.map(c => `<th class="${c.num ? 'num' : ''}" data-k="${c.sortKey || c.key}" ${c.title || GLOSS[c.label] ? `title="${esc(c.title || GLOSS[c.label])}"` : ''}>${c.label}${st.sort === (c.sortKey || c.key) ? ` <span class="arr">${st.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('');
     const r = filtered(), ps = opt.pageSize, pages = Math.max(1, Math.ceil(r.length / ps));
     st.page = Math.min(st.page, pages - 1);
     const slice = r.slice(st.page * ps, st.page * ps + ps);
@@ -450,100 +536,275 @@ function table(elId, cols, rows, opt) {
 const kwCell = x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.kw || shortUrl(x.url))}</a>` : esc(x.kw || '');
 const stCls = s => ({'Đã duyệt': 'st-ok', 'Đã sửa': 'st-ok', 'Cần sửa': 'st-bad', 'Đợi duyệt': 'st-wait', 'Đã order': 'st-order'}[s] || '');
 const stPill = s => `<span class="pill ${stCls(s)}">${esc(s)}</span>`;
-const rankCell = (r, d) => r == null ? '<span class="muted">—</span>' :
-  `${r}${d ? ` <span class="${d > 0 ? 'up' : 'down'}" title="so với lần check trước">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>` : ''}`;
+const rankCell = (r, p) => {
+  if (r == null) return '<span class="muted">—</span>';
+  const d = p != null ? Math.round(p) - Math.round(r) : null;
+  return `${fmt.dec(r)}${d ? ` <span class="${d > 0 ? 'up' : 'down'}" title="so với cuối kỳ trước">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>` : ''}`;
+};
+const dCell = (c, p, better) => c == null ? '<span class="muted">—</span>' : `${fmt.int(c)} ${delta(c, p, better)}`;
+const scopePill = s => s === 'By Thanh' ? '<span class="pill st-order">By Thanh</span>' : '<span class="pill">Khác</span>';
 
-// ------------------------------------------------------------ từng tab
+// ============================================================ phạm vi
+const SCOPES = [['site', 'Toàn web fpt.vn'], ['blog', 'Blog /tin-tuc/'], ['mine', 'By Thanh']];
+let scope = LS.get('seo-scope'); if (!SCOPES.some(x => x[0] === scope)) scope = 'mine';
+const scopeName = () => SCOPES.find(x => x[0] === scope)[1];
+function initScopeSegs() {
+  document.querySelectorAll('[data-scope-seg]').forEach(el => {
+    el.innerHTML = SCOPES.map(([k, n]) => `<button data-s="${k}">${n}</button>`).join('');
+    el.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; scope = b.dataset.s; LS.set('seo-scope', scope); syncSeg(); showTab(activeTab); };
+  });
+}
+function syncSeg() {
+  document.querySelectorAll('[data-scope-seg] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === scope));
+  document.querySelectorAll('#granSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === gran));
+}
+
+// ============================================================ số liệu dùng chung
+const A = D.articles, MINE_NOTE = 'Chỉ các bài có URL trong sheet Topic – Thanh';
+function artRows(p, pp) {
+  return A.map(a => {
+    const m = aggArt(a, p), mp = pp ? aggArt(a, pp) : {};
+    const rank = rankAt(a.r, p), rankp = pp ? rankAt(a.r, pp) : null;
+    return Object.assign({}, a, {c: m.c, i: m.i, ctr: m.ctr, pos: m.pos, s: m.s, conv: m.conv, eng: m.eng,
+      cp: mp.c, ip: mp.i, sp: mp.s, convp: mp.conv, rank, rankp, rt: rankAt(a.rt, p),
+      ru: rankAt(a.ru, p), published: isPub(a, p.end)});
+  });
+}
+let _rows = null, _rowsKey = null;
+const rowsNow = () => { const k = gran + pkey; if (_rowsKey !== k) { _rows = artRows(cur(), prevP()); _rowsKey = k; } return _rows; };
+const topCount = (rows, key, hi) => rows.filter(r => r.published && r[key] != null && Math.round(r[key]) <= hi).length;
+const partialNote = p => p.gc ? '' : ' (chưa đủ dữ liệu)';
+
+// ============================================================ từng tab
 const RENDER = {
   overview() {
-    const kcard = k => {
-      let d = '';
-      if (k.value != null && k.prev != null && k.prev !== 0) {
-        const ch = (k.value - k.prev) / Math.abs(k.prev);
-        const flat = Math.abs(ch) < 0.005;
-        const good = (ch > 0) === (k.better === 'up');
-        d = `<span class="delta ${flat ? 'flat' : good ? 'good' : 'bad'}" title="Tuần trước: ${fmt[k.fmt](k.prev)}">${flat ? '■' : ch > 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1})}%</span>`;
+    const p = cur(), pp = prevP(), rows = rowsNow();
+    const groups = [['site', 'Toàn web fpt.vn', 'Toàn bộ website, không lọc', 'var(--text-3)'],
+                    ['blog', 'Blog tin tức /tin-tuc/', 'Mọi trang có đường dẫn /tin-tuc/, kể cả bài không thuộc team', 'var(--s1)'],
+                    ['mine', 'By Thanh', MINE_NOTE, 'var(--accent)']];
+    const kc = (label, v, pv, f, better, note) => `<div class="card kpi"><div class="label" ${GLOSS[label] ? `title="${esc(GLOSS[label])}"` : ''}>${label}</div><div class="value">${fmt[f](v)}</div>${delta(v, pv, better)} <span class="note">trước: ${fmt[f](pv)}</span>${note ? `<div class="note">${note}</div>` : ''}</div>`;
+    const gNote = p.gc ? '' : 'GSC chưa đủ dữ liệu', aNote = p.ac ? '' : 'GA4: kỳ đang chạy';
+    document.getElementById('kpis').innerHTML = groups.map(([sc, title, desc, color]) => {
+      const m = agg(sc, p), o = pp ? agg(sc, pp) : {};
+      let cards = [kc('Click', m.c, o.c, 'int', 'up', gNote), kc('Hiển thị', m.i, o.i, 'int', 'up', gNote), kc('CTR', m.ctr, o.ctr, 'pct', 'up', gNote),
+                   kc('Vị trí TB', m.pos, o.pos, 'dec', 'down', gNote), kc('Phiên', m.s, o.s, 'int', 'up', aNote), kc('Chuyển đổi', m.conv, o.conv, 'int', 'up', aNote)];
+      if (sc === 'mine') {
+        const pub = A.filter(a => inP(a.pub, p)).length, pubp = pp ? A.filter(a => inP(a.pub, pp)).length : null;
+        cards = cards.concat([kc('Bài xuất bản', pub, pubp, 'int', 'up'),
+          kc('KW Top 3', topCount(rows, 'rank', 3), pp ? topCount(rows, 'rankp', 3) : null, 'int', 'up'),
+          kc('KW Top 10', topCount(rows, 'rank', 10), pp ? topCount(rows, 'rankp', 10) : null, 'int', 'up')]);
       }
-      return `<div class="card kpi"><div class="label">${k.label}</div><div class="value">${fmt[k.fmt](k.value)}</div>${d} <span class="note">trước: ${fmt[k.fmt](k.prev)}</span><div class="note">${esc(k.note || '')}</div></div>`;
-    };
-    document.getElementById('kpis').innerHTML = D.kpi_groups.map(g =>
-      `<div class="kgroup"><h3><span class="dot" style="${g.id === 'mine' ? '' : g.id === 'blog' ? 'background:var(--s1)' : 'background:var(--text-3)'}"></span>${esc(g.title)}</h3><p class="desc">${esc(g.desc)}</p><div class="grid kpis">${g.kpis.map(kcard).join('')}</div></div>`).join('');
-    const sh = D.share || {};
+      return `<div class="kgroup"><h3><span class="dot" style="background:${color}"></span>${title}</h3><p class="desc">${desc}</p><div class="grid kpis">${cards.join('')}</div></div>`;
+    }).join('');
+    const mi = agg('mine', p), bl = agg('blog', p), si = agg('site', p);
+    const share = (a, b) => a != null && b ? a / b : null;
     document.getElementById('shareChips').innerHTML = [
-      [sh.click_blog, 'click của blog đến từ bài của tôi'], [sh.click_site, 'click của toàn fpt.vn đến từ bài của tôi'],
-      [sh.sess_blog, 'phiên của blog đến từ bài của tôi'], [sh.sess_site, 'phiên của toàn fpt.vn đến từ bài của tôi'],
+      [share(mi.c, bl.c), 'click của blog đến từ bài By Thanh'], [share(bl.c, si.c), 'click toàn web đến từ blog'],
+      [share(mi.s, bl.s), 'phiên của blog đến từ bài By Thanh'], [share(mi.c, si.c), 'click toàn web đến từ bài By Thanh'],
     ].filter(x => x[0] != null).map(([v, l]) => `<div class="chip"><b>${fmt.pct(v)}</b><span>${l}</span></div>`).join('');
-    document.getElementById('highlights').innerHTML = D.highlights.map(h =>
+
+    // điểm nổi bật
+    const hl = [];
+    const mo = pp ? agg('mine', pp) : null;
+    if (mo && mi.c != null && mo.c) hl.push({tone: mi.c >= mo.c ? 'good' : 'bad', text: `Click By Thanh ${dtext(mi.c, mo.c)} so với ${pp.label} (${fmt.int(mi.c)} so với ${fmt.int(mo.c)})${partialNote(p)}.`});
+    const newTop = rows.filter(r => r.rank != null && Math.round(r.rank) <= 3 && (r.rankp == null || Math.round(r.rankp) > 3));
+    if (newTop.length) hl.push({tone: 'good', text: `${newTop.length} từ khóa mới vào Top 3, ví dụ ${newTop.slice(0, 3).map(r => '“' + r.kw + '”').join(', ')}.`});
+    const best = rows.filter(r => r.c != null && r.cp != null).sort((a, b) => (b.c - b.cp) - (a.c - a.cp))[0];
+    if (best && best.c - best.cp > 0) hl.push({tone: 'good', text: `Bài tăng click nhiều nhất: “${best.kw}” (+${fmt.int(best.c - best.cp)} click).`});
+    const lost = rows.filter(r => r.rankp != null && Math.round(r.rankp) <= 3 && (r.rank == null || Math.round(r.rank) > 3));
+    if (lost.length) hl.push({tone: 'bad', text: `${lost.length} từ khóa rơi khỏi Top 3, ví dụ ${lost.slice(0, 2).map(r => '“' + r.kw + '”').join(', ')}.`});
+    const today = D.meta.today, overdue = A.filter(a => ['Cần sửa', 'Đợi duyệt', 'Đã order'].includes(a.status) && a.deadline && a.deadline < today);
+    if (overdue.length) hl.push({tone: 'bad', text: `${overdue.length} bài tồn đã quá deadline (xem tab Tiến độ).`});
+    document.getElementById('highlights').innerHTML = hl.slice(0, 3).map(h =>
       `<li class="${h.tone}"><span class="ic">${h.tone === 'good' ? '▲' : h.tone === 'bad' ? '!' : '★'}</span><span>${esc(h.text)}</span></li>`).join('') || '<li class="muted">Chưa đủ dữ liệu.</li>';
-    chart('c-topline', () => ({type: 'line', data: {labels: D.top_line.map(r => r.date), datasets: [
-      lineDS('Top 1–3', D.top_line.map(r => r.top3), css('--accent'), {pointRadius: 3}),
-      lineDS('Top 10', D.top_line.map(r => r.top10), css('--s1'), {pointRadius: 3}),
-    ]}, options: {scales: {x: {grid: {display: false}}, y: {beginAtZero: true, ticks: {precision: 0}}}}}));
-    const w = D.gsc_weeks, mw = D.gsc_scoped.mine;
-    chart('c-ov-clicks', () => ({type: 'line', data: {labels: w.map(wkLabel), datasets: [
-      lineDS('Phần của tôi', mw.map(r => r.clicks), css('--accent'), Object.assign({fill: 'origin', backgroundColor: css('--accent') + '55', stack: 'c'}, dashIncomplete(w))),
-      lineDS('Phần còn lại của blog', w.map((r, i) => r.clicks - (mw[i] ? mw[i].clicks : 0)), css('--s1'), Object.assign({fill: '-1', backgroundColor: css('--s1') + '33', stack: 'c'}, dashIncomplete(w)))]},
-      options: {plugins: {marker: {index: teamIdx(w), label: 'Team bắt đầu (9/2026)'}, tooltip: {callbacks: {title: c => w[c[0].dataIndex].label + (w[c[0].dataIndex].complete ? '' : ' · chưa đủ dữ liệu')}}},
-        scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 12}}, y: {beginAtZero: true, stacked: true}}}}));
+    document.getElementById('sum-overview').innerHTML = `<b>${esc(p.label)}</b>: By Thanh có <b>${fmt.int(mi.c)}</b> click Google và <b>${fmt.int(mi.s)}</b> phiên, chiếm <b>${fmt.pct(share(mi.c, bl.c))}</b> click của blog. ${pp ? 'So sánh với ' + esc(pp.label) + '.' : ''}`;
+
+    const bs = buckets(), rkFrom = D.meta.rank_from;
+    const bsR = bs.filter(b => b.end >= rkFrom);
+    chart('c-topline', () => ({type: 'line', data: {labels: bsR.map(b => b.short), datasets: [
+      lineDS('Top 3', bsR.map(b => A.filter(a => isPub(a, b.end) && (v => v != null && Math.round(v) <= 3)(rankAt(a.r, b))).length), css('--accent'), {pointRadius: 3}),
+      lineDS('Top 10', bsR.map(b => A.filter(a => isPub(a, b.end) && (v => v != null && Math.round(v) <= 10)(rankAt(a.r, b))).length), css('--s1'), {pointRadius: 3}),
+    ]}, options: {plugins: {tooltip: {callbacks: {title: c => bsR[c[0].dataIndex].label}}}, scales: {x: {grid: {display: false}}, y: {beginAtZero: true, ticks: {precision: 0}}}}}));
+    chart('c-ov-clicks', () => {
+      const mc = bs.map(b => agg('mine', b).c || 0), bc = bs.map(b => agg('blog', b).c);
+      return {type: 'line', data: {labels: bs.map(b => b.short), datasets: [
+        lineDS('By Thanh', mc, css('--accent'), Object.assign({fill: 'origin', backgroundColor: css('--accent') + '55'}, dashPartial(bs, 'gc'))),
+        lineDS('Phần còn lại của blog', bc.map((v, i) => v == null ? null : v - mc[i]), css('--s1'), Object.assign({fill: '-1', backgroundColor: css('--s1') + '33'}, dashPartial(bs, 'gc')))]},
+        options: trendOpts(bs, 'gc', {stacked: true})};
+    });
   },
 
-  progress() {
-    const total = Object.values(D.status_total).reduce((a, b) => a + b, 0);
-    document.getElementById('statusChips').innerHTML = `<div class="chip"><b>${fmt.int(total)}</b><span>Tổng số bài</span></div>` +
-      D.statuses.concat(Object.keys(D.status_total).filter(s => !D.statuses.includes(s))).map(s =>
-        `<div class="chip"><b>${fmt.int(D.status_total[s] || 0)}</b><span>${stPill(s)}</span></div>`).join('');
-    const p = D.progress, cols = SER();
-    chart('c-progress', () => ({type: 'bar', data: {labels: p.map(wkLabel), datasets:
-      D.statuses.map((s, i) => barDS(s, p.map(r => r[s]), cols[i], {stack: 's'}))},
-      options: {plugins: {tooltip: {callbacks: {title: c => p[c[0].dataIndex].label}}},
-        scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
-    table('t-backlog', [
-      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: x => x.docs && x.docs.startsWith('http') ? `<a href="${esc(x.docs)}" target="_blank" rel="noopener">${esc(x.kw)}</a>` : esc(x.kw)},
-      {key: 'status', label: 'Trạng thái', render: x => stPill(x.status)},
-      {key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'}, {key: 'type', label: 'Loại'},
-      {key: 'deadline', label: 'Deadline'},
-      {key: 'overdue', label: 'Quá hạn', num: true, render: x => x.overdue ? `<span class="down">${x.overdue} ngày</span>` : '<span class="muted">—</span>'},
-    ], D.backlog, {search: 'Tìm từ khóa…', searchKeys: ['kw'], filters: [{key: 'status', label: 'Trạng thái'}, {key: 'pic', label: 'PIC'}, {key: 'nhom', label: 'Nhóm'}], sort: ['overdue', -1]});
+  gsc() {
+    const p = cur(), pp = prevP(), m = agg(scope, p), o = pp ? agg(scope, pp) : {};
+    document.getElementById('sum-gsc').innerHTML = `<b>${esc(scopeName())} · ${esc(p.label)}</b>: ${fmt.int(m.c)} click (${dtext(m.c, o.c) || '—'}), ${fmt.int(m.i)} hiển thị, CTR ${fmt.pct(m.ctr)}, vị trí TB ${fmt.dec(m.pos)}${partialNote(p)}. Nguồn: ${esc(D.meta.gsc_source)}.`;
+    document.getElementById('gscDesc').textContent = 'Nét đứt = kỳ chưa đủ dữ liệu (GSC trễ 2–3 ngày). Dải màu = kỳ đang chọn.';
+    const bs = buckets(), S = D.series[scope];
+    const val = (b, k) => { const a = agg(scope, b); return a ? a[k] : null; };
+    chart('c-gsc-c', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Click · ' + scopeName(), bs.map(b => val(b, 'c')), css('--accent'), dashPartial(bs, 'gc'))]}, options: trendOpts(bs, 'gc')}));
+    chart('c-gsc-i', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Hiển thị · ' + scopeName(), bs.map(b => val(b, 'i')), css('--s1'), dashPartial(bs, 'gc'))]}, options: trendOpts(bs, 'gc')}));
+    chart('c-gsc-ctr', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('CTR · ' + scopeName(), bs.map(b => val(b, 'ctr')), css('--s3'), dashPartial(bs, 'gc'))]}, options: trendOpts(bs, 'gc', {ticks: {callback: v => fmt.pct(v)}}), _fmt: fmt.pct}));
+    chart('c-gsc-pos', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Vị trí TB · ' + scopeName(), bs.map(b => val(b, 'pos')), css('--s7'), dashPartial(bs, 'gc'))]}, options: trendOpts(bs, 'gc', {reverse: true, beginAtZero: false}), _fmt: fmt.dec}));
+    const li = D.low_info, lw = D.meta.low_window;
+    document.getElementById('lowCtrDesc').textContent = `Cố định 4 tuần GSC gần nhất đủ dữ liệu${lw ? ' (' + fmt.date(lw[0]) + ' – ' + fmt.date(lw[1]) + ')' : ''}. Hiển thị ≥ ${fmt.int(li.min_impr)} và CTR thấp hơn 60% CTR trung vị của blog (${fmt.pct(li.median_ctr)}). Nên viết lại title/meta description.`;
+    table('t-lowctr', [
+      {key: 'kw', label: 'Bài / từ khóa', cls: 'kw', render: x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.kw || shortUrl(x.url))}</a>`},
+      {key: 'nhom', label: 'Nhóm'}, {key: 'impr', label: 'Hiển thị', num: true, fmt: 'int'}, {key: 'clicks', label: 'Click', num: true, fmt: 'int'},
+      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Vị trí TB', num: true, fmt: 'dec'},
+      {key: 'scope', label: 'Phạm vi', render: x => scopePill(x.scope)},
+    ], D.low_ctr, {pageSize: 10, sort: ['impr', -1], filters: [{key: 'scope', label: 'Phạm vi'}], empty: 'Không có bài nào thỏa điều kiện.'});
+    const r = D.meta.recent_range || [];
+    document.getElementById('newQDesc').textContent = `Truy vấn có hiển thị trong 28 ngày gần nhất (${r.map(fmt.date).join(' – ')}) nhưng không xuất hiện trong 62 ngày trước đó. Gợi ý ý tưởng bài mới hoặc bổ sung nội dung.`;
+    table('t-newq', [
+      {key: 'query', label: 'Truy vấn', cls: 'kw'}, {key: 'impr', label: 'Hiển thị', num: true, fmt: 'int'},
+      {key: 'clicks', label: 'Click', num: true, fmt: 'int'}, {key: 'pos', label: 'Vị trí TB', num: true, fmt: 'dec'},
+      {key: 'page', label: 'Trang', render: x => x.page ? `<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(shortUrl(x.page))}</a>` : '—'},
+      {key: 'scope', label: 'Phạm vi', render: x => scopePill(x.scope)},
+    ], D.new_queries, {pageSize: 10, search: 'Tìm truy vấn…', searchKeys: ['query', 'page'], filters: [{key: 'scope', label: 'Phạm vi'}], sort: ['impr', -1]});
+  },
+
+  ga4() {
+    const p = cur(), pp = prevP(), m = agg(scope, p), o = pp ? agg(scope, pp) : {};
+    document.getElementById('sum-ga4').innerHTML = `<b>${esc(scopeName())} · ${esc(p.label)}</b>: ${fmt.int(m.s)} phiên (${dtext(m.s, o.s) || '—'}), ${fmt.int(m.conv)} chuyển đổi, tỷ lệ ${fmt.pct(m.rate)}, tương tác TB ${fmt.sec(m.eng)}/phiên${p.ac ? '' : ' (kỳ đang chạy)'}.`;
+    const bs = buckets(), val = (b, k) => { const a = agg(scope, b); return a ? a[k] : null; };
+    chart('c-ga-s', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Phiên · ' + scopeName(), bs.map(b => val(b, 's')), css('--accent'), dashPartial(bs, 'ac'))]}, options: trendOpts(bs, 'ac')}));
+    chart('c-ga-eng', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Giây/phiên · ' + scopeName(), bs.map(b => val(b, 'eng')), css('--s3'), dashPartial(bs, 'ac'))]}, options: trendOpts(bs, 'ac'), _fmt: fmt.sec}));
+    chart('c-ga-conv', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets: [barDS('Chuyển đổi · ' + scopeName(), bs.map(b => val(b, 'conv')), css('--s1'))]}, options: trendOpts(bs, 'ac')}));
+    chart('c-ga-rate', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Tỷ lệ · ' + scopeName(), bs.map(b => val(b, 'rate')), css('--s7'), dashPartial(bs, 'ac'))]}, options: trendOpts(bs, 'ac', {ticks: {callback: v => fmt.pct(v)}}), _fmt: fmt.pct}));
+    const rows = rowsNow().filter(r => r.conv).map(r => Object.assign({}, r, {rate: r.s ? r.conv / r.s : null}));
+    table('t-topconv', [
+      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'},
+      {key: 's', label: 'Phiên', num: true, render: x => dCell(x.s, x.sp)}, {key: 'conv', label: 'Chuyển đổi', num: true, render: x => dCell(x.conv, x.convp)},
+      {key: 'rate', label: 'Tỷ lệ', num: true, fmt: 'pct'}, {key: 'eng', label: 'Tương tác/phiên', num: true, fmt: 'sec'},
+    ], rows, {pageSize: 10, sort: ['conv', -1], empty: 'Chưa có chuyển đổi trong kỳ này.'});
   },
 
   ranking() {
-    const r = D.rank_dist, ramp = ['--r1','--r2','--r3','--r4','--r5','--r0'].map(css);
-    chart('c-rankdist', () => ({type: 'bar', data: {labels: r.map(x => x.date), datasets:
-      D.rank_buckets.map((b, i) => barDS(b, r.map(x => x[b]), ramp[i], {stack: 's'}))},
-      options: {scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
-    const c = D.meta.checks;
-    document.getElementById('moverDesc').textContent = c.length > 1 ? `So sánh lần check ${c[0]} với ${c[1]}.` : '';
+    const p = cur(), pp = prevP(), rows = rowsNow().filter(r => r.url);
+    const buck = v => v == null ? 'Chưa có hạng' : (v = Math.round(v)) <= 3 ? 'Top 1–3' : v <= 10 ? 'Top 4–10' : v <= 20 ? 'Top 11–20' : v <= 50 ? 'Top 21–50' : 'Ngoài 50';
+    const names = ['Top 1–3', 'Top 4–10', 'Top 11–20', 'Top 21–50', 'Ngoài 50', 'Chưa có hạng'];
+    const pubNow = rows.filter(r => r.published);
+    const cnt = (key, n) => pubNow.filter(r => buck(r[key]) === n).length;
+    document.getElementById('rankChips').innerHTML = names.map(n => `<div class="chip"><b>${fmt.int(cnt('rank', n))}${pp ? `<span class="d">${delta(cnt('rank', n), cnt('rankp', n), n === 'Chưa có hạng' || n === 'Ngoài 50' ? 'down' : 'up')}</span>` : ''}</b><span>${n}</span></div>`).join('');
+    document.getElementById('sum-ranking').innerHTML = `Hạng tự động từ ${esc(D.meta.gsc_source)}: vị trí trung bình của <b>đúng từ khóa chính</b> trong tuần cuối của <b>${esc(p.label)}</b>${D.meta.has_rt ? ', kèm hạng Ahrefs Rank Tracker nếu từ khóa đang được theo dõi' : ''}. Có thể lệch vài bậc so với check tay.`;
+    const bs = buckets().filter(b => b.end >= D.meta.rank_from), ramp = ['--r1','--r2','--r3','--r4','--r5','--r0'].map(css);
+    chart('c-rankdist', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets: names.map((n, i) => barDS(n,
+      bs.map(b => A.filter(a => isPub(a, b.end) && buck(rankAt(a.r, b)) === n).length), ramp[i], {stack: 's'}))},
+      options: {plugins: {tooltip: {callbacks: {title: c => bs[c[0].dataIndex].label}}}, scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
+    document.getElementById('moverDesc').textContent = pp ? `Cuối ${p.label} so với cuối ${pp.label}.` : '';
+    const mv = rows.filter(r => r.rank != null || r.rankp != null).map(r => Object.assign({}, r, {d: Math.round(r.rankp ?? 101) - Math.round(r.rank ?? 101)}));
     const mcols = [
       {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'},
-      {key: 'from', label: 'Trước', num: true, render: x => x.from ?? '<span class="muted">—</span>'},
-      {key: 'to', label: 'Nay', num: true, render: x => x.to ?? '<span class="muted">—</span>'},
-      {key: 'delta', label: 'Thay đổi', num: true, render: x => `<span class="${x.delta > 0 ? 'up' : 'down'}">${x.delta > 0 ? '▲' : '▼'} ${Math.abs(x.delta)}</span>`},
+      {key: 'rankp', label: 'Trước', num: true, render: x => x.rankp != null ? fmt.dec(x.rankp) : '<span class="muted">—</span>'},
+      {key: 'rank', label: 'Nay', num: true, render: x => x.rank != null ? fmt.dec(x.rank) : '<span class="muted">—</span>'},
+      {key: 'd', label: 'Thay đổi', num: true, render: x => `<span class="${x.d > 0 ? 'up' : 'down'}">${x.d > 0 ? '▲' : '▼'} ${Math.abs(x.d)}</span>`},
     ];
-    table('t-up', mcols, D.movers_up, {pageSize: 10});
-    table('t-down', mcols, D.movers_down, {pageSize: 10});
+    table('t-up', mcols, mv.filter(r => r.d > 0), {pageSize: 10, sort: ['d', -1]});
+    table('t-down', mcols, mv.filter(r => r.d < 0), {pageSize: 10, sort: ['d', 1]});
+    const rtCol = D.meta.has_rt ? [{key: 'rt', label: 'Ahrefs RT', num: true, title: 'Hạng thật trên Google theo Ahrefs Rank Tracker (nếu từ khóa đang được theo dõi)', fmt: 'int'}] : [];
     table('t-near', [
       {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'},
-      {key: 'rank', label: 'Hạng', num: true, render: x => rankCell(x.rank, x.delta)},
-      {key: 'sv', label: 'SV', num: true, fmt: 'int'}, {key: 'impr28', label: 'Hiển thị 28N', num: true, fmt: 'int'},
-      {key: 'clicks28', label: 'Click 28N', num: true, fmt: 'int'},
-    ], D.near_top, {pageSize: 15, sort: ['rank', 1], filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'}]});
+      {key: 'rank', label: 'Hạng GSC', num: true, render: x => rankCell(x.rank, x.rankp)}, ...rtCol,
+      {key: 'sv', label: 'SV', num: true, fmt: 'int', title: 'Search volume trong sheet'},
+      {key: 'i', label: 'Hiển thị', num: true, fmt: 'int'}, {key: 'c', label: 'Click', num: true, fmt: 'int'},
+    ], rows.filter(r => r.rank != null && Math.round(r.rank) >= 4 && Math.round(r.rank) <= 10), {pageSize: 15, sort: ['rank', 1], filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'}]});
+    table('t-cannibal', [
+      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'},
+      {key: 'rank', label: 'Hạng', num: true, fmt: 'dec'},
+      {key: 'ru', label: 'URL đang xếp hạng', render: x => `<a href="https://fpt.vn${esc(x.ru)}" target="_blank" rel="noopener">${esc(x.ru)}</a>`},
+    ], rows.filter(r => r.ru), {pageSize: 10, sort: ['rank', 1], empty: 'Không có — mọi từ khóa đều đang xếp hạng bằng đúng bài viết.'});
+  },
+
+  internet() {
+    const p = cur(), pp = prevP(), G = D.meta.internet_groups;
+    const rows = rowsNow().filter(r => G.includes(r.nhom));
+    const pub = rows.filter(r => r.published);
+    const tot = (k, list) => list.reduce((s, r) => s + (r[k] || 0), 0);
+    const ctrOf = l => tot('i', l) ? tot('c', l) / tot('i', l) : null;
+    document.getElementById('netChips').innerHTML = [
+      [fmt.int(pub.length), 'bài đã xuất bản', ''], [fmt.int(rows.filter(r => inP(r.pub, p)).length), 'bài mới trong kỳ', ''],
+      [fmt.int(tot('c', pub)), 'click', delta(tot('c', pub), tot('cp', pub))], [fmt.pct(ctrOf(pub)), 'CTR', ''],
+      [fmt.int(tot('s', pub)), 'phiên', delta(tot('s', pub), tot('sp', pub))], [fmt.int(tot('conv', pub)), 'chuyển đổi', delta(tot('conv', pub), tot('convp', pub))],
+      [fmt.int(topCount(pub, 'rank', 3)), 'KW Top 3', pp ? delta(topCount(pub, 'rank', 3), topCount(pub, 'rankp', 3)) : ''],
+      [fmt.int(tot('khtn', pub)), 'KHTN (sheet Leads)', ''],
+    ].map(([v, l, d]) => `<div class="chip"><b>${v}<span class="d">${d}</span></b><span>${l}</span></div>`).join('');
+    const byI = D.intents.map(name => {
+      const l = pub.filter(r => r.intent === name), c = tot('c', l), cp = tot('cp', l);
+      const ranked = l.filter(r => r.rank != null);
+      return {name, n: l.length, c, cp, per: l.length ? c / l.length : null, ctr: ctrOf(l),
+              pos: ranked.length ? ranked.reduce((s, r) => s + r.rank, 0) / ranked.length : null,
+              top3: l.length ? topCount(l, 'rank', 3) / l.length : null, s: tot('s', l), sp: tot('sp', l), conv: tot('conv', l), khtn: tot('khtn', l)};
+    }).filter(x => x.n);
+    const bestI = byI.slice().sort((a, b) => (b.per || 0) - (a.per || 0))[0];
+    document.getElementById('sum-internet').innerHTML = `<b>Internet · ${esc(p.label)}</b>: ${fmt.int(pub.length)} bài đã xuất bản mang về ${fmt.int(tot('c', pub))} click (${dtext(tot('c', pub), tot('cp', pub)) || '—'}) và ${fmt.int(tot('conv', pub))} chuyển đổi.${bestI ? ` Dạng hiệu quả nhất theo click/bài: <b>${esc(bestI.name)}</b> (${fmt.dec(bestI.per)} click/bài).` : ''}`;
+    table('t-intent', [
+      {key: 'name', label: 'Dạng bài'}, {key: 'n', label: 'Số bài', num: true, fmt: 'int'},
+      {key: 'c', label: 'Click', num: true, render: x => dCell(x.c, x.cp)}, {key: 'per', label: 'Click/bài', num: true, fmt: 'dec'},
+      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Hạng TB', num: true, fmt: 'dec', title: 'Trung bình hạng GSC của từ khóa chính'},
+      {key: 'top3', label: '% Top 3', num: true, fmt: 'pct'}, {key: 's', label: 'Phiên', num: true, render: x => dCell(x.s, x.sp)},
+      {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'}, {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'},
+    ], byI, {pageSize: 10, sort: ['c', -1]});
+    const bs = buckets(), cols = SER();
+    const netArts = A.filter(a => G.includes(a.nhom));
+    chart('c-net-click', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets: D.intents.map((name, i) => barDS(name,
+      bs.map(b => netArts.filter(a => a.intent === name).reduce((s, a) => s + (aggArt(a, b).c || 0), 0)), cols[i], {stack: 's'}))},
+      options: trendOpts(bs, 'gc', {stacked: true}, {scales: {x: {stacked: true, grid: {display: false}, ticks: {maxTicksLimit: 12}}, y: {stacked: true, beginAtZero: true}}})}));
+    const byPer = byI.slice().sort((a, b) => (b.per || 0) - (a.per || 0));
+    chart('c-net-per', () => ({type: 'bar', data: {labels: byPer.map(x => x.name), datasets: [barDS('Click/bài', byPer.map(x => x.per), css('--accent'))]},
+      options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true}, y: {grid: {display: false}}}}, _fmt: fmt.dec}));
+    // Audit trước/sau
+    const N = D.meta.audit_weeks;
+    document.getElementById('auditDesc').textContent = `So sánh ${N} tuần trước và ${N} tuần sau ngày xuất bản lại (cột "Ngày xuất bản" của bài Type = Audit). Chỉ tính bài đã có đủ ${N} tuần sau cập nhật; bài chưa đủ hiện số tạm.`;
+    const audit = netArts.filter(a => a.type.toLowerCase() === 'audit' && a.pub).map(a => {
+      const wi = W.findIndex(w => a.pub >= w.s && a.pub <= w.e); if (wi < 0) return null;
+      const before = [...Array(N).keys()].map(k => wi - 1 - k).filter(k => k >= 0);
+      const after = [...Array(N).keys()].map(k => wi + 1 + k).filter(k => k < NW && W[k].gc);
+      const b = aggArt(a, {idx: before, src: 'w'}), f = aggArt(a, {idx: after, src: 'w'});
+      return Object.assign({}, a, {cb: b.c, ca: f.c, ib: b.i, ia: f.i, pb: b.pos, pa: f.pos, n_after: after.length,
+        dc: b.c != null && f.c != null ? f.c - b.c : null});
+    }).filter(Boolean);
+    table('t-audit', [
+      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'intent', label: 'Dạng bài'}, {key: 'pub', label: 'Ngày cập nhật', fmt: 'date'},
+      {key: 'cb', label: 'Click trước', num: true, fmt: 'int'}, {key: 'ca', label: 'Click sau', num: true, render: x => `${fmt.int(x.ca)} ${delta(x.ca, x.cb)}${x.n_after < N ? ` <span class="warnflag" title="Mới có ${x.n_after} tuần sau cập nhật">*</span>` : ''}`},
+      {key: 'ib', label: 'Hiển thị trước', num: true, fmt: 'int'}, {key: 'ia', label: 'Hiển thị sau', num: true, render: x => `${fmt.int(x.ia)} ${delta(x.ia, x.ib)}`},
+      {key: 'pb', label: 'Vị trí trước', num: true, fmt: 'dec'}, {key: 'pa', label: 'Vị trí sau', num: true, render: x => `${fmt.dec(x.pa)} ${delta(x.pa, x.pb, 'down')}`},
+    ], audit, {pageSize: 10, sort: ['dc', -1], empty: 'Chưa có bài Audit nào thuộc nhóm Internet.'});
+    table('t-net', [
+      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'intent', label: 'Dạng bài'}, {key: 'type', label: 'Loại'}, {key: 'pic', label: 'PIC'},
+      {key: 'status', label: 'Trạng thái', render: x => stPill(x.status)}, {key: 'pub', label: 'Ngày XB', fmt: 'date'},
+      {key: 'rank', label: 'Hạng', num: true, render: x => rankCell(x.rank, x.rankp)},
+      {key: 'c', label: 'Click', num: true, render: x => dCell(x.c, x.cp)}, {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'},
+      {key: 's', label: 'Phiên', num: true, fmt: 'int'}, {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'}, {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'},
+    ], rows, {pageSize: 15, search: 'Tìm từ khóa…', searchKeys: ['kw', 'url'], filters: [{key: 'intent', label: 'Dạng bài'}, {key: 'type', label: 'Loại'}, {key: 'pic', label: 'PIC'}], sort: ['c', -1]});
   },
 
   topic() {
-    const g = D.groups.filter(x => x.published);
-    const byClick = g.slice().sort((a, b) => (b.clicks_per || 0) - (a.clicks_per || 0));
-    chart('c-topic-click', () => ({type: 'bar', data: {labels: byClick.map(x => x.name), datasets: [barDS('Click TB/bài', byClick.map(x => x.clicks_per), css('--accent'))]},
+    const p = cur(), rows = rowsNow();
+    const grp = {};
+    rows.forEach(r => (grp[r.nhom] = grp[r.nhom] || []).push(r));
+    const data = Object.entries(grp).map(([name, l]) => {
+      const pub = l.filter(r => r.published), c = pub.reduce((s, r) => s + (r.c || 0), 0), cp = pub.reduce((s, r) => s + (r.cp || 0), 0);
+      const s = pub.reduce((t, r) => t + (r.s || 0), 0);
+      return {name, total: l.length, published: pub.length, fresh: l.filter(r => inP(r.pub, p)).length, c, cp,
+              per: pub.length ? c / pub.length : null, s, sper: pub.length ? s / pub.length : null,
+              conv: pub.reduce((t, r) => t + (r.conv || 0), 0), top3: pub.length ? topCount(pub, 'rank', 3) / pub.length : null,
+              top10: pub.length ? topCount(pub, 'rank', 10) / pub.length : null};
+    });
+    const best = data.filter(x => x.published >= 3).sort((a, b) => (b.per || 0) - (a.per || 0))[0];
+    document.getElementById('sum-topic').innerHTML = `<b>${esc(p.label)}</b>: ${data.length} nhóm chủ đề.${best ? ` Nhóm có click/bài cao nhất: <b>${esc(best.name)}</b> (${fmt.dec(best.per)}).` : ''}`;
+    const g = data.filter(x => x.published);
+    const byClick = g.slice().sort((a, b) => (b.per || 0) - (a.per || 0));
+    chart('c-topic-click', () => ({type: 'bar', data: {labels: byClick.map(x => x.name), datasets: [barDS('Click TB/bài', byClick.map(x => x.per), css('--accent'))]},
       options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true}, y: {grid: {display: false}}}}, _fmt: fmt.dec}));
-    const byTop = g.slice().sort((a, b) => (b.top3_rate || 0) - (a.top3_rate || 0));
-    chart('c-topic-top3', () => ({type: 'bar', data: {labels: byTop.map(x => x.name), datasets: [barDS('% Top 3', byTop.map(x => x.top3_rate), css('--s1'))]},
+    const byTop = g.slice().sort((a, b) => (b.top3 || 0) - (a.top3 || 0));
+    chart('c-topic-top3', () => ({type: 'bar', data: {labels: byTop.map(x => x.name), datasets: [barDS('% Top 3', byTop.map(x => x.top3), css('--s1'))]},
       options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true, ticks: {callback: v => fmt.pct0(v)}}, y: {grid: {display: false}}}}, _fmt: fmt.pct}));
     table('t-groups', [
       {key: 'name', label: 'Nhóm'}, {key: 'total', label: 'Số bài', num: true, fmt: 'int'}, {key: 'published', label: 'Đã XB', num: true, fmt: 'int'},
-      {key: 'clicks28', label: 'Click 28N', num: true, fmt: 'int'}, {key: 'clicks_per', label: 'Click TB/bài', num: true, fmt: 'dec'},
-      {key: 'sessions', label: 'Phiên', num: true, fmt: 'int'}, {key: 'sessions_per', label: 'Phiên TB/bài', num: true, fmt: 'dec'},
-      {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'}, {key: 'top3_rate', label: '% Top 3', num: true, fmt: 'pct'},
-      {key: 'top10_rate', label: '% Top 10', num: true, fmt: 'pct'},
-    ], D.groups, {pageSize: 50, sort: ['total', -1]});
+      {key: 'fresh', label: 'XB trong kỳ', num: true, fmt: 'int'}, {key: 'c', label: 'Click', num: true, render: x => dCell(x.c, x.cp)},
+      {key: 'per', label: 'Click/bài', num: true, fmt: 'dec'}, {key: 's', label: 'Phiên', num: true, fmt: 'int'},
+      {key: 'sper', label: 'Phiên/bài', num: true, fmt: 'dec'}, {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'},
+      {key: 'top3', label: '% Top 3', num: true, fmt: 'pct'}, {key: 'top10', label: '% Top 10', num: true, fmt: 'pct'},
+    ], data, {pageSize: 50, sort: ['total', -1]});
     table('t-coverage', [
       {key: 'name', label: 'Nhóm chủ đề'}, {key: 'topics', label: 'Số topic', num: true, fmt: 'int'},
       {key: 'topics_cov', label: 'Topic đã có bài', num: true, fmt: 'int'}, {key: 'kws', label: 'Số KW', num: true, fmt: 'int'},
@@ -552,129 +813,138 @@ const RENDER = {
     ], D.coverage, {pageSize: 50, sort: ['sv', -1], empty: 'Chưa đọc được sheet Topic Cluster.'});
   },
 
+  progress() {
+    const p = cur(), pp = prevP();
+    const when = a => a.pub || a.deadline;
+    const inPer = per => A.filter(a => inP(when(a), per));
+    const cnt = (l, s) => l.filter(a => a.status === s).length;
+    const now = inPer(p), before = pp ? inPer(pp) : [];
+    document.getElementById('progChips').innerHTML = `<div class="chip"><b>${fmt.int(now.length)}<span class="d">${pp ? delta(now.length, before.length) : ''}</span></b><span>Bài trong kỳ</span></div>` +
+      D.statuses.map(s => `<div class="chip"><b>${fmt.int(cnt(now, s))}</b><span>${stPill(s)}</span></div>`).join('');
+    const today = D.meta.today, backlog = A.filter(a => ['Cần sửa', 'Đợi duyệt', 'Đã order'].includes(a.status)).map(a => Object.assign({}, a,
+      {overdue: a.deadline && a.deadline < today ? Math.round((new Date(today) - new Date(a.deadline)) / 864e5) : 0}));
+    document.getElementById('sum-progress').innerHTML = `<b>${esc(p.label)}</b>: ${fmt.int(now.length)} bài (${fmt.int(cnt(now, 'Đã duyệt') + cnt(now, 'Đã sửa'))} đã duyệt). Hiện còn <b>${fmt.int(backlog.length)}</b> bài tồn, trong đó ${fmt.int(backlog.filter(b => b.overdue).length)} bài quá deadline.`;
+    const bs = buckets().filter(b => A.some(a => inP(when(a), b))), cols = SER();
+    chart('c-progress', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets:
+      D.statuses.map((s, i) => barDS(s, bs.map(b => cnt(inPer(b), s)), cols[i], {stack: 's'}))},
+      options: {plugins: {marker: {sel: bs.findIndex(b => b.start <= p.end && p.end <= b.end) >= 0 ? bs.findIndex(b => b.start <= p.end && p.end <= b.end) : bs.length - 1}, tooltip: {callbacks: {title: c => bs[c[0].dataIndex].label}}},
+        scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
+    table('t-backlog', [
+      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: x => x.docs ? `<a href="${esc(x.docs)}" target="_blank" rel="noopener">${esc(x.kw)}</a>` : esc(x.kw)},
+      {key: 'status', label: 'Trạng thái', render: x => stPill(x.status)}, {key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'},
+      {key: 'type', label: 'Loại'}, {key: 'deadline', label: 'Deadline', fmt: 'date'},
+      {key: 'overdue', label: 'Quá hạn', num: true, render: x => x.overdue ? `<span class="down">${x.overdue} ngày</span>` : '<span class="muted">—</span>'},
+    ], backlog, {search: 'Tìm từ khóa…', searchKeys: ['kw'], filters: [{key: 'status', label: 'Trạng thái'}, {key: 'pic', label: 'PIC'}, {key: 'nhom', label: 'Nhóm'}], sort: ['overdue', -1]});
+  },
+
   pic() {
-    const p = D.pics, cols = SER();
-    chart('c-pic-count', () => ({type: 'bar', data: {labels: p.map(x => x.name), datasets: [
-      barDS('Đã duyệt/đã sửa', p.map(x => x.approved), cols[0], {stack: 's'}),
-      barDS('Cần sửa', p.map(x => x.can_sua), cols[1], {stack: 's'}),
-      barDS('Đợi duyệt/đã order', p.map(x => x.pending - x.can_sua), cols[2], {stack: 's'}),
-    ]}, options: {scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
-    const pt = p.filter(x => x.published).sort((a, b) => (b.sessions_per || 0) - (a.sessions_per || 0));
-    chart('c-pic-traffic', () => ({type: 'bar', data: {labels: pt.map(x => x.name), datasets: [barDS('Phiên TB/bài', pt.map(x => x.sessions_per), css('--accent'))]},
-      options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true}, y: {grid: {display: false}}}}, _fmt: fmt.dec}));
+    const p = cur(), pp = prevP(), rows = rowsNow();
+    const ok = s => s === 'Đã duyệt' || s === 'Đã sửa';
+    const stats = per => {
+      const res = {};
+      rows.forEach(r => {
+        const o = res[r.pic] = res[r.pic] || {name: r.pic, n: 0, ok: 0, fix: 0, pend: 0, pub: 0, s: 0, c: 0};
+        if (inP(r.deadline, per)) { o.n++; if (ok(r.status)) o.ok++; if (r.status === 'Cần sửa') o.fix++; if (['Đợi duyệt', 'Đã order', 'Cần sửa'].includes(r.status)) o.pend++; }
+        if (r.published) { o.pub++; o.s += r.s || 0; o.c += r.c || 0; }
+      });
+      return res;
+    };
+    const s1 = stats(p), s0 = pp ? stats(pp) : {};
+    const data = Object.values(s1).filter(o => o.n || o.s).map(o => Object.assign(o, {rate: o.n ? o.ok / o.n : null, sper: o.pub ? o.s / o.pub : null,
+      cper: o.pub ? o.c / o.pub : null, np: s0[o.name] ? s0[o.name].n : null}));
+    document.getElementById('sum-pic').innerHTML = `<b>${esc(p.label)}</b>: ${data.filter(o => o.n).length} PIC có bài được giao, tổng ${fmt.int(data.reduce((t, o) => t + o.n, 0))} bài. PIC không có bài trong kỳ (ví dụ đã nghỉ) sẽ không hiện.`;
     table('t-pics', [
-      {key: 'name', label: 'PIC'}, {key: 'total', label: 'Số bài', num: true, fmt: 'int'}, {key: 'published', label: 'Đã XB', num: true, fmt: 'int'},
-      {key: 'approve_rate', label: 'Tỷ lệ duyệt', num: true, fmt: 'pct'}, {key: 'can_sua', label: 'Cần sửa', num: true, fmt: 'int'},
-      {key: 'pending', label: 'Đang tồn', num: true, fmt: 'int'}, {key: 'clicks_per', label: 'Click TB/bài (28N)', num: true, fmt: 'dec'},
-      {key: 'sessions_per', label: 'Phiên TB/bài', num: true, fmt: 'dec'}, {key: 'top3_rate', label: '% Top 3', num: true, fmt: 'pct'},
-    ], D.pics, {pageSize: 50, sort: ['total', -1]});
-  },
-
-  gsc() {
-    const W = () => D.gsc_scoped[scope] && D.gsc_scoped[scope].length ? D.gsc_scoped[scope] : D.gsc_weeks;
-    const w = D.gsc_weeks, ti = teamIdx(w), m = {index: ti, label: 'Team bắt đầu (9/2026)'};
-    scopeCharts.push('c-gsc-clicks', 'c-gsc-impr', 'c-gsc-ctr', 'c-gsc-pos');
-    document.getElementById('gscDesc').textContent = `Dữ liệu ${D.meta.gsc_range ? D.meta.gsc_range.map(d => d.split('-').reverse().join('/')).join(' – ') : ''}. Nét đứt = tuần chưa đủ 7 ngày (GSC trễ 2–3 ngày).`;
-    const ttl = {callbacks: {title: c => w[c[0].dataIndex].label + (w[c[0].dataIndex].complete ? '' : ' · chưa đủ dữ liệu')}};
-    const lineOpt = (y, extra) => Object.assign({plugins: {marker: m, tooltip: ttl}, scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 10}}, y}}, extra || {});
-    chart('c-gsc-clicks', () => ({type: 'line', data: {labels: W().map(wkLabel), datasets: [lineDS('Click · ' + scopeName(), W().map(r => r.clicks), css('--accent'), dashIncomplete(W()))]}, options: lineOpt({beginAtZero: true})}));
-    chart('c-gsc-impr', () => ({type: 'line', data: {labels: W().map(wkLabel), datasets: [lineDS('Hiển thị · ' + scopeName(), W().map(r => r.impr), css('--s1'), dashIncomplete(W()))]}, options: lineOpt({beginAtZero: true})}));
-    chart('c-gsc-ctr', () => ({type: 'line', data: {labels: W().map(wkLabel), datasets: [lineDS('CTR · ' + scopeName(), W().map(r => r.ctr), css('--s3'), dashIncomplete(W()))]}, options: lineOpt({beginAtZero: true, ticks: {callback: v => fmt.pct(v)}}), _fmt: fmt.pct}));
-    chart('c-gsc-pos', () => ({type: 'line', data: {labels: W().map(wkLabel), datasets: [lineDS('Vị trí TB · ' + scopeName(), W().map(r => r.pos), css('--s7'), dashIncomplete(W()))]}, options: lineOpt({reverse: true}), _fmt: fmt.dec}));
-    const li = D.low_ctr_info;
-    document.getElementById('lowCtrDesc').textContent = `4 tuần gần nhất · Hiển thị ≥ ${fmt.int(li.min_impr)} và CTR thấp hơn 60% CTR trung vị của blog (${fmt.pct(li.median_ctr)}). Nên viết lại title/meta description.`;
-    table('t-lowctr', [
-      {key: 'kw', label: 'Bài / từ khóa', cls: 'kw', render: x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.kw || shortUrl(x.url))}</a>`},
-      {key: 'nhom', label: 'Nhóm'}, {key: 'impr', label: 'Hiển thị', num: true, fmt: 'int'}, {key: 'clicks', label: 'Click', num: true, fmt: 'int'},
-      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Vị trí', num: true, fmt: 'dec'},
-      {key: 'scope', label: 'Phạm vi', render: x => x.scope === 'Của tôi' ? '<span class="pill st-order">Của tôi</span>' : '<span class="pill">Khác</span>'},
-    ], D.low_ctr, {pageSize: 15, sort: ['impr', -1], filters: [{key: 'scope', label: 'Phạm vi'}], empty: 'Không có bài nào thỏa điều kiện.'});
-    const r = D.meta.gsc_recent || [];
-    document.getElementById('newQDesc').textContent = `Truy vấn có hiển thị trong 28 ngày gần nhất (${r.map(d => d.split('-').reverse().join('/')).join(' – ')}) nhưng không xuất hiện trong 62 ngày trước đó.`;
-    table('t-newq', [
-      {key: 'query', label: 'Truy vấn', cls: 'kw'}, {key: 'impr', label: 'Hiển thị', num: true, fmt: 'int'},
-      {key: 'clicks', label: 'Click', num: true, fmt: 'int'}, {key: 'pos', label: 'Vị trí', num: true, fmt: 'dec'},
-      {key: 'page', label: 'Trang', render: x => `<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(shortUrl(x.page))}</a>${x.n_pages > 1 ? ` <span class="muted">+${x.n_pages - 1}</span>` : ''}`},
-      {key: 'scope', label: 'Phạm vi', render: x => x.scope === 'Của tôi' ? '<span class="pill st-order">Của tôi</span>' : '<span class="pill">Khác</span>'},
-    ], D.new_queries, {pageSize: 15, search: 'Tìm truy vấn…', searchKeys: ['query', 'page'], filters: [{key: 'scope', label: 'Phạm vi'}], sort: ['impr', -1]});
-  },
-
-  ga4() {
-    const W = () => D.ga_scoped[scope] && D.ga_scoped[scope].length ? D.ga_scoped[scope] : D.ga_weeks;
-    const w = D.ga_weeks, m = {index: teamIdx(w), label: 'Team bắt đầu (9/2026)'};
-    scopeCharts.push('c-ga-sessions', 'c-ga-eng', 'c-ga-conv', 'c-ga-rate');
-    const ttl = {callbacks: {title: c => w[c[0].dataIndex].label + (w[c[0].dataIndex].complete ? '' : ' · tuần đang chạy')}};
-    const o = (y, f) => ({plugins: {marker: m, tooltip: ttl}, scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 10}}, y: Object.assign({beginAtZero: true}, y || {})}});
-    chart('c-ga-sessions', () => ({type: 'line', data: {labels: W().map(wkLabel), datasets: [lineDS('Phiên · ' + scopeName(), W().map(r => r.sessions), css('--accent'), dashIncomplete(W()))]}, options: o()}));
-    chart('c-ga-eng', () => ({type: 'line', data: {labels: W().map(wkLabel), datasets: [lineDS('Giây/phiên · ' + scopeName(), W().map(r => r.eng), css('--s3'), dashIncomplete(W()))]}, options: o(), _fmt: fmt.sec}));
-    chart('c-ga-conv', () => ({type: 'bar', data: {labels: W().map(wkLabel), datasets: [barDS('Chuyển đổi · ' + scopeName(), W().map(r => r.conv), css('--s1'))]}, options: o()}));
-    chart('c-ga-rate', () => ({type: 'line', data: {labels: W().map(wkLabel), datasets: [lineDS('Tỷ lệ chuyển đổi · ' + scopeName(), W().map(r => r.conv_rate), css('--s7'), dashIncomplete(W()))]}, options: o({ticks: {callback: v => fmt.pct(v)}}), _fmt: fmt.pct}));
-    table('t-topconv', [
-      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'},
-      {key: 'sessions', label: 'Phiên', num: true, fmt: 'int'}, {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'},
-      {key: 'rate', label: 'Tỷ lệ', num: true, fmt: 'pct'},
-    ], D.top_conv, {pageSize: 10, sort: ['conv', -1]});
+      {key: 'name', label: 'PIC'}, {key: 'n', label: 'Bài được giao', num: true, render: x => `${fmt.int(x.n)} ${delta(x.n, x.np)}`},
+      {key: 'rate', label: 'Tỷ lệ duyệt', num: true, fmt: 'pct'}, {key: 'fix', label: 'Cần sửa', num: true, fmt: 'int'},
+      {key: 'pend', label: 'Còn tồn', num: true, fmt: 'int'}, {key: 'pub', label: 'Tổng bài đã XB', num: true, fmt: 'int'},
+      {key: 'cper', label: 'Click TB/bài', num: true, fmt: 'dec'}, {key: 'sper', label: 'Phiên TB/bài', num: true, fmt: 'dec'},
+    ], data, {pageSize: 30, sort: ['n', -1], empty: 'Không có PIC nào có bài trong kỳ này.'});
+    const months = PERIODS.month.filter(m => A.some(a => inP(a.deadline, m)));
+    const pics = [...new Set(A.map(a => a.pic))].sort((a, b) => a.localeCompare(b, 'vi'));
+    const cols = SER();
+    chart('c-pic-month', () => ({type: 'bar', data: {labels: months.map(m => m.short), datasets: pics.slice(0, 8).map((pc, i) =>
+      barDS(pc, months.map(m => A.filter(a => a.pic === pc && inP(a.deadline, m)).length || null), cols[i], {stack: 's'}))},
+      options: {plugins: {tooltip: {callbacks: {title: c => months[c[0].dataIndex].label}}}, scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
+    const mrows = pics.map(pc => { const o = {name: pc}; months.forEach(m => { const l = A.filter(a => a.pic === pc && inP(a.deadline, m)); o[m.key] = l.length ? `${l.length} / ${l.filter(a => ok(a.status)).length}` : ''; }); return o; });
+    table('t-picmonth', [{key: 'name', label: 'PIC'}].concat(months.map(m => ({key: m.key, label: m.short, num: true, render: x => x[m.key] || '<span class="muted">·</span>'}))), mrows, {pageSize: 30});
   },
 
   articles() {
+    const p = cur(), rows = rowsNow();
+    const rtCol = D.meta.has_rt ? [{key: 'rt', label: 'Ahrefs RT', num: true, fmt: 'int', title: 'Hạng Ahrefs Rank Tracker'}] : [];
     table('t-articles', [
-      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'},
-      {key: 'status', label: 'Trạng thái', render: x => stPill(x.status)}, {key: 'pub', label: 'Ngày XB', sortKey: 'pub_iso', render: x => x.pub || '<span class="muted">—</span>'},
-      {key: 'sv', label: 'SV', num: true, fmt: 'int'},
-      {key: 'rank', label: 'Hạng', num: true, render: x => rankCell(x.rank, x.rank_delta), title: 'Lần check gần nhất; ▲▼ so với lần trước'},
-      {key: 'clicks28', label: 'Click 28N', num: true, fmt: 'int'}, {key: 'impr28', label: 'Hiển thị 28N', num: true, fmt: 'int'},
-      {key: 'ctr28', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos28', label: 'Vị trí GSC', num: true, fmt: 'dec'},
-      {key: 'sessions', label: 'Phiên 2026', num: true, fmt: 'int'}, {key: 'eng', label: 'Tương tác/phiên', num: true, fmt: 'sec'},
+      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'}, {key: 'pic', label: 'PIC'},
+      {key: 'status', label: 'Trạng thái', render: x => stPill(x.status)}, {key: 'pub', label: 'Ngày XB', fmt: 'date'},
+      {key: 'sv', label: 'SV', num: true, fmt: 'int', title: 'Search volume trong sheet'},
+      {key: 'rank', label: 'Hạng GSC', num: true, render: x => rankCell(x.rank, x.rankp) + (x.ru ? ` <span class="warnflag" title="Google đang xếp hạng URL khác: ${esc(x.ru)}">!</span>` : ''), title: 'Vị trí TB của từ khóa chính, cuối kỳ; ▲▼ so với cuối kỳ trước'}, ...rtCol,
+      {key: 'c', label: 'Click', num: true, render: x => dCell(x.c, x.cp)}, {key: 'i', label: 'Hiển thị', num: true, fmt: 'int'},
+      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Vị trí TB', num: true, fmt: 'dec'},
+      {key: 's', label: 'Phiên', num: true, fmt: 'int'}, {key: 'eng', label: 'Tương tác/phiên', num: true, fmt: 'sec'},
       {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'}, {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Đơn TC', num: true, fmt: 'int'},
-    ], D.articles, {pageSize: 25, search: 'Tìm từ khóa hoặc URL…', searchKeys: ['kw', 'url'],
-      filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'}, {key: 'status', label: 'Trạng thái'}, {key: 'type', label: 'Loại'}],
-      sort: ['clicks28', -1],
-      csv: [['kw','Từ khóa'],['nhom','Nhóm'],['pic','PIC'],['status','Trạng thái'],['type','Loại'],['url','URL'],['pub','Ngày XB'],['sv','SV'],['rank','Hạng'],['rank_prev','Hạng trước'],
-            ['clicks28','Click 28N'],['impr28','Hiển thị 28N'],['ctr28','CTR'],['pos28','Vị trí GSC'],['sessions','Phiên 2026'],['eng','Giây tương tác/phiên'],['conv','Chuyển đổi'],['khtn','KHTN'],['don_tc','Đơn TC'],['don_ht','Đơn HT']]});
+    ], rows, {pageSize: 25, search: 'Tìm từ khóa hoặc URL…', searchKeys: ['kw', 'url'],
+      filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'}, {key: 'pic', label: 'PIC'}, {key: 'status', label: 'Trạng thái'}, {key: 'type', label: 'Loại'}],
+      sort: ['c', -1],
+      csv: [['kw','Từ khóa'],['nhom','Nhóm'],['intent','Dạng bài'],['pic','PIC'],['status','Trạng thái'],['type','Loại'],['url','URL'],['pub','Ngày XB'],['sv','SV'],
+            ['rank','Hạng GSC'],['rankp','Hạng kỳ trước'],['rt','Ahrefs RT'],['c','Click'],['cp','Click kỳ trước'],['i','Hiển thị'],['ctr','CTR'],['pos','Vị trí TB'],
+            ['s','Phiên'],['eng','Giây tương tác/phiên'],['conv','Chuyển đổi'],['khtn','KHTN'],['don_tc','Đơn TC'],['don_ht','Đơn HT']]});
   },
 
   leads() {
-    const L = D.leads, sum = k => L.reduce((a, x) => a + (x[k] || 0), 0);
-    const internet = L.filter(x => x.nhom === 'Internet');
+    const L = D.leads, s = k => L.reduce((a, x) => a + (x[k] || 0), 0), G = D.meta.internet_groups;
+    const net = L.filter(x => G.includes(x.nhom));
+    document.getElementById('sum-leads').innerHTML = `Khoảng thời gian theo bộ lọc trong sheet Leads${D.meta.leads_period ? ': <b>' + esc(D.meta.leads_period) + '</b>' : ''} (không đổi theo kỳ đang chọn). Bài Internet mang về <b>${fmt.int(net.reduce((a, x) => a + x.khtn, 0))}</b> KHTN.`;
     document.getElementById('leadChips').innerHTML = [
-      [fmt.int(L.length), 'Bài /tin-tuc/ có KHTN'], [fmt.int(sum('khtn')), 'KHTN từ blog'],
-      [fmt.int(sum('don_tc')), 'Đơn thành công'], [fmt.int(internet.reduce((a, x) => a + x.khtn, 0)), 'KHTN từ bài Internet'],
-      [D.leads_site_total ? fmt.pct(sum('khtn') / D.leads_site_total) : '—', 'Tỷ trọng KHTN của blog'],
+      [fmt.int(L.length), 'bài /tin-tuc/ có KHTN'], [fmt.int(s('khtn')), 'KHTN từ blog'], [fmt.int(s('don_tc')), 'đơn thành công'],
+      [fmt.int(net.reduce((a, x) => a + x.khtn, 0)), 'KHTN từ bài Internet'],
+      [D.meta.leads_site_total ? fmt.pct(s('khtn') / D.meta.leads_site_total) : '—', 'tỷ trọng KHTN của blog'],
     ].map(([v, l]) => `<div class="chip"><b>${v}</b><span>${l}</span></div>`).join('');
     document.getElementById('leadDesc').textContent = D.meta.leads_period ? `Theo bộ lọc trong sheet Leads: ${D.meta.leads_period}.` : '';
-    const g = D.lead_groups;
+    const grp = {};
+    L.forEach(x => { const o = grp[x.nhom] = grp[x.nhom] || {name: x.nhom, n: 0, khtn: 0, don_tc: 0, don_ht: 0}; o.n++; o.khtn += x.khtn; o.don_tc += x.don_tc; o.don_ht += x.don_ht; });
+    const g = Object.values(grp).sort((a, b) => b.khtn - a.khtn);
     chart('c-leads', () => ({type: 'bar', data: {labels: g.map(x => x.name), datasets: [barDS('KHTN', g.map(x => x.khtn), css('--accent'))]},
       options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true}, y: {grid: {display: false}}}}}));
     table('t-leadgroups', [{key: 'name', label: 'Nhóm'}, {key: 'n', label: 'Số bài', num: true, fmt: 'int'},
-      {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Đơn TC', num: true, fmt: 'int'}, {key: 'don_ht', label: 'Đơn HT', num: true, fmt: 'int'}],
-      g, {pageSize: 20});
+      {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Đơn TC', num: true, fmt: 'int'}, {key: 'don_ht', label: 'Đơn HT', num: true, fmt: 'int'}], g, {pageSize: 20});
     table('t-leads', [
-      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'},
+      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'}, {key: 'pic', label: 'PIC'},
       {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Đơn TC', num: true, fmt: 'int'},
       {key: 'don_ht', label: 'Đơn HT', num: true, fmt: 'int'}, {key: 'rate', label: '% Đơn TC', num: true, fmt: 'pct'},
-      {key: 'sessions', label: 'Phiên 2026', num: true, fmt: 'int'},
-    ], L, {pageSize: 20, search: 'Tìm bài…', searchKeys: ['kw', 'url'], filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'}]});
+    ], L, {pageSize: 20, search: 'Tìm bài…', searchKeys: ['kw', 'url'], filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'}, {key: 'pic', label: 'PIC'}]});
   },
 };
 
-// ------------------------------------------------------------ giao diện sáng/tối + bộ màu
+// ============================================================ bộ lọc kỳ
+const granSeg = document.getElementById('granSeg'), periodSel = document.getElementById('periodSel'), cmpText = document.getElementById('cmpText');
+granSeg.innerHTML = GRANS.map(([g, n]) => `<button data-g="${g}">${n}</button>`).join('');
+function fillPeriods() {
+  periodSel.innerHTML = PERIODS[gran].slice().reverse().map(p => `<option value="${p.key}" ${p.key === pkey ? 'selected' : ''}>${esc(p.label)}${p.ac ? '' : ' · đang chạy'}</option>`).join('');
+  const pp = prevP(), p = cur();
+  cmpText.innerHTML = (pp ? `so với ${esc(pp.label)}` : '') + (p.gc ? '' : ' <span class="partial">· GSC chưa đủ dữ liệu cho kỳ này</span>');
+}
+function onPeriodChange() { LS.set('seo-gran', gran); LS.set('seo-period-' + gran, pkey); fillPeriods(); syncSeg(); showTab(activeTab); }
+granSeg.onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; gran = b.dataset.g;
+  pkey = LS.get('seo-period-' + gran); if (!PERIODS[gran].some(p => p.key === pkey)) pkey = defaultKey(gran); onPeriodChange(); };
+periodSel.onchange = () => { pkey = periodSel.value; onPeriodChange(); };
+
+// ============================================================ giao diện sáng/tối + bộ màu
 const root = document.documentElement, themeBtn = document.getElementById('themeBtn');
 function syncControls() {
   themeBtn.textContent = root.dataset.theme === 'dark' ? '☀︎ Sáng' : '☾ Tối';
   document.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.p === root.dataset.palette));
 }
-function redrawAll() { Object.keys(charts).forEach(drawChart); }
+const redrawAll = () => Object.keys(charts).forEach(drawChart);
 themeBtn.onclick = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; LS.set('seo-theme', root.dataset.theme); syncControls(); redrawAll(); };
 document.querySelectorAll('.swatch').forEach(s => s.onclick = () => { root.dataset.palette = s.dataset.p; LS.set('seo-palette', s.dataset.p); syncControls(); redrawAll(); });
-syncControls();
-initScopeSegs();
 
-// ------------------------------------------------------------ khởi động
-document.getElementById('subline').textContent = `Cập nhật ${D.meta.generated} (giờ VN) · ${nf.format(D.meta.n_articles)} bài trong sheet, ${nf.format(D.meta.n_published)} đã xuất bản`;
+// ============================================================ khởi động
+syncControls(); initScopeSegs(); fillPeriods(); syncSeg();
+document.getElementById('subline').textContent = `Cập nhật ${D.meta.generated} (giờ VN) · ${nf.format(A.length)} bài trong sheet, ${nf.format(A.filter(a => a.url).length)} đã xuất bản`;
 document.getElementById('sampleBanner').hidden = !D.meta.sample;
-document.getElementById('foot').innerHTML = `“Phần của tôi” = các bài có URL trong sheet Topic – Thanh. Nguồn: Google Sheet "Topic – Thanh", Google Search Console, GA4. Tự động cập nhật 8h sáng thứ Hai hàng tuần. Lần check thứ hạng: ${D.meta.checks.slice(0, 3).join(', ')}…`;
+document.getElementById('foot').innerHTML = `“By Thanh” = các bài có URL trong sheet Topic – Thanh. Tuần tính từ thứ Hai đến Chủ nhật; tháng/năm tính theo lịch dương. Nguồn: Google Sheet, ${esc(D.meta.gsc_source)}${D.meta.has_rt ? ', Ahrefs Rank Tracker' : ''}, GA4. Tự động cập nhật 8h sáng thứ Hai hàng tuần.`;
 const start = (location.hash || '').slice(1);
 showTab(TABS.some(t => t[0] === start) ? start : (LS.get('seo-tab') || 'overview'));
+}
 </script>
 </body>
 </html>

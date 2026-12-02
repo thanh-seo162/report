@@ -27,6 +27,8 @@ jobs:
       - name: Lấy dữ liệu và xuất HTML
         env:
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          AHREFS_API_KEY: ${{ secrets.AHREFS_API_KEY }}
+          GSC_SOURCE: ${{ vars.GSC_SOURCE || 'ahrefs' }}
           GSC_SITE: ${{ vars.GSC_SITE }}
           GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
           GOOGLE_APPLICATION_CREDENTIALS: credentials.json
