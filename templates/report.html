@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Report SEO – fpt.vn/tin-tuc</title>
+<title>SEO Report · fpt.vn/tin-tuc</title>
 <script>
-  // Áp dụng giao diện đã lưu trước khi vẽ trang (tránh nháy màu)
+  // Apply saved theme before first paint (no colour flash)
   window.LS = {get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
                set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
   (function () {
@@ -19,147 +19,173 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
 :root {
-  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --radius: 12px;
-  --bg: #f6f6f4; --surface: #ffffff; --surface-2: #f1f1ef; --border: #e3e3df;
-  --text: #191919; --text-2: #5f5f5f; --text-3: #8a8a8a; --grid: #ececec;
-  --good: #0a7d1f; --good-bg: #e6f4e8; --bad: #c8302f; --bad-bg: #fbe9e9; --warn: #a86a00; --warn-bg: #fff3d6;
-  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
-  --r1: #0f4a96; --r2: #2370cd; --r3: #338ced; --r4: #6aabf1; --r5: #9dc8f7; --r0: #cfcfcf;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 14px;
+  --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f3f4f6; --border: #e5e7eb; --border-2: #eef0f3;
+  --text: #111827; --text-2: #4b5563; --text-3: #9ca3af; --grid: #f0f1f3;
+  --good: #047857; --good-bg: #e7f6ef; --bad: #b42318; --bad-bg: #fdecea; --warn: #92400e; --warn-bg: #fff4e0;
+  --s1: #2563eb; --s2: #f97316; --s3: #10b981; --s4: #eab308; --s5: #ec4899; --s6: #14b8a6; --s7: #7c3aed; --s8: #ef4444;
+  --r1: #1e3a8a; --r2: #2563eb; --r3: #60a5fa; --r4: #93c5fd; --r5: #cbd5e1; --r0: #e5e7eb;
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
 }
-:root[data-palette="orange"] { --accent: #e8590c; --accent-2: #f37021; --accent-soft: #fdeadf; --accent-ink: #b8460a; }
-:root[data-palette="blue"]   { --accent: #0b5cad; --accent-2: #257de0; --accent-soft: #e2eefb; --accent-ink: #0a4d91; }
-:root[data-palette="green"]  { --accent: #138a36; --accent-2: #2ead4b; --accent-soft: #e3f4e7; --accent-ink: #0f6e2b; }
+:root[data-palette="orange"] { --accent: #ea580c; --accent-soft: #fff1e8; --accent-ink: #c2410c; }
+:root[data-palette="blue"]   { --accent: #2563eb; --accent-soft: #eaf1ff; --accent-ink: #1d4ed8; }
+:root[data-palette="green"]  { --accent: #059669; --accent-soft: #e6f7f1; --accent-ink: #047857; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #121212; --surface: #1c1c1c; --surface-2: #262626; --border: #333;
-  --text: #efefef; --text-2: #a8a8a8; --text-3: #7d7d7d; --grid: #2c2c2c;
-  --good: #4cc764; --good-bg: #16301b; --bad: #f07070; --bad-bg: #3a1c1c; --warn: #f2b84b; --warn-bg: #3a2e12;
-  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
-  --r1: #b6d5f8; --r2: #6aabf1; --r3: #338ced; --r4: #2370cd; --r5: #1757ac; --r0: #4a4a4a;
+  --bg: #0f1115; --surface: #171a21; --surface-2: #1f232c; --border: #2a2f3a; --border-2: #232833;
+  --text: #f3f4f6; --text-2: #b4bac6; --text-3: #6b7280; --grid: #242833;
+  --good: #34d399; --good-bg: #10291f; --bad: #f87171; --bad-bg: #331617; --warn: #fbbf24; --warn-bg: #33270f;
+  --s1: #60a5fa; --s2: #fb923c; --s3: #34d399; --s4: #facc15; --s5: #f472b6; --s6: #2dd4bf; --s7: #a78bfa; --s8: #f87171;
+  --r1: #bfdbfe; --r2: #60a5fa; --r3: #3b82f6; --r4: #1d4ed8; --r5: #334155; --r0: #2a2f3a;
+  --shadow: none;
 }
-:root[data-theme="dark"][data-palette="orange"] { --accent: #ff8a3d; --accent-2: #f37021; --accent-soft: #3a2416; --accent-ink: #ffa565; }
-:root[data-theme="dark"][data-palette="blue"]   { --accent: #5aa6f5; --accent-2: #338ced; --accent-soft: #172a40; --accent-ink: #84b9f3; }
-:root[data-theme="dark"][data-palette="green"]  { --accent: #4cc764; --accent-2: #2ead4b; --accent-soft: #16301b; --accent-ink: #7bd88d; }
+:root[data-theme="dark"][data-palette="orange"] { --accent: #fb923c; --accent-soft: #2e1d12; --accent-ink: #fdba74; }
+:root[data-theme="dark"][data-palette="blue"]   { --accent: #60a5fa; --accent-soft: #14233b; --accent-ink: #93c5fd; }
+:root[data-theme="dark"][data-palette="green"]  { --accent: #34d399; --accent-soft: #10291f; --accent-ink: #6ee7b7; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 a { color: var(--accent-ink); text-decoration: none; }
 a:hover { text-decoration: underline; }
+button { font: inherit; }
+
+/* ---------- header */
 header.top { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
-.top-inner { max-width: 1280px; margin: 0 auto; padding: 12px 20px 0; }
+.top-inner { max-width: 1240px; margin: 0 auto; padding: 14px 24px 0; }
 .title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.logo { width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; letter-spacing: .5px; flex: none; }
-h1 { font-size: 18px; margin: 0; font-weight: 700; }
-.sub { color: var(--text-2); font-size: 12.5px; }
+.logo { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; letter-spacing: .4px; flex: none; }
+h1 { font-size: 17px; margin: 0; font-weight: 700; letter-spacing: -.2px; }
+.sub { color: var(--text-3); font-size: 12px; }
 .controls { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; padding: 0; }
-.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--text); }
-.btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
-.btn:hover { border-color: var(--text-3); }
-nav.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-top: 10px; }
+.swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; padding: 0; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--text-2); }
+.btn { background: var(--surface); color: var(--text-2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+.btn:hover:not(:disabled) { border-color: var(--text-3); color: var(--text); }
+.btn:disabled { opacity: .45; cursor: default; }
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-top: 12px; }
 nav.tabs::-webkit-scrollbar { display: none; }
-nav.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--text-2); padding: 9px 12px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-2); padding: 8px 10px; font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+nav.tabs button:hover { color: var(--text); }
 nav.tabs button[aria-selected="true"] { color: var(--accent-ink); border-bottom-color: var(--accent); }
-main { max-width: 1280px; margin: 0 auto; padding: 20px; }
-.notes { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; margin-bottom: 14px; font-size: 13px; }
-.notes summary { cursor: pointer; font-weight: 600; }
-.notes ul { margin: 6px 0 2px 18px; padding: 0; }
-.banner { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-weight: 600; }
+.filterbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 0 12px; border-top: 1px solid var(--border-2); }
+.filterbar select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 600; }
+.filterbar .cmp { color: var(--text-3); font-size: 12.5px; }
+.filterbar .partial { color: var(--warn); font-weight: 600; }
+
+/* ---------- layout */
+main { max-width: 1240px; margin: 0 auto; padding: 22px 24px; }
 section.tab { display: none; }
 section.tab.active { display: block; }
-h2 { font-size: 16px; margin: 0 0 4px; }
-.desc { color: var(--text-2); font-size: 12.5px; margin: 0 0 12px; }
-.grid { display: grid; gap: 16px; }
+.stack > * + * { margin-top: 18px; }
+.grid { display: grid; gap: 18px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.kpis { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
-.card + .card, .grid + .card, .card + .grid, .grid + .grid, .chips + .grid { margin-top: 16px; }
-.grid > .card { margin-top: 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; min-width: 0; box-shadow: var(--shadow); }
+.card-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+h2 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: -.1px; }
+.desc { color: var(--text-3); font-size: 12.5px; margin: 2px 0 0; }
+.notes { background: transparent; border: 1px dashed var(--border); border-radius: 10px; padding: 8px 14px; margin-bottom: 18px; font-size: 12.5px; color: var(--text-2); }
+.notes summary { cursor: pointer; font-weight: 600; color: var(--text-2); }
+.notes ul { margin: 6px 0 2px 18px; padding: 0; }
+.banner { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-weight: 600; }
+.summary { font-size: 15px; color: var(--text-2); margin: 0 0 18px; line-height: 1.6; }
+.summary b { color: var(--text); font-weight: 700; }
+
+/* ---------- KPI */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
 .kpi .label { color: var(--text-2); font-size: 12.5px; font-weight: 600; }
-.kpi .value { font-size: 26px; font-weight: 700; letter-spacing: -.5px; margin: 2px 0; font-variant-numeric: tabular-nums; }
-.kpi .note { color: var(--text-3); font-size: 11.5px; }
-.delta { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 700; padding: 1px 7px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+.kpi .value { font-size: 26px; font-weight: 700; letter-spacing: -.6px; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi .foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--text-3); font-size: 12px; }
+.kpi.accent { border-color: transparent; background: var(--accent-soft); }
+.kpi.accent .value { color: var(--accent-ink); }
+.delta { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 700; padding: 0 6px; border-radius: 99px; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .delta.good { color: var(--good); background: var(--good-bg); }
 .delta.bad { color: var(--bad); background: var(--bad-bg); }
 .delta.flat { color: var(--text-2); background: var(--surface-2); }
-.hl { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.hl li { display: flex; gap: 10px; align-items: flex-start; }
-.hl .ic { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+
+/* scorecard (overview) */
+.score { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.score th { text-align: right; color: var(--text-3); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; padding: 0 14px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; cursor: default; background: none; position: static; }
+.score th:first-child { text-align: left; padding-left: 0; }
+.score td { text-align: right; padding: 14px; border-bottom: 1px solid var(--border-2); white-space: nowrap; vertical-align: middle; }
+.score td:first-child { text-align: left; padding-left: 0; }
+.score tr:last-child td { border-bottom: 0; }
+.score .v { font-size: 19px; font-weight: 700; letter-spacing: -.3px; display: block; }
+.score .scope { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+.score .scope small { display: block; color: var(--text-3); font-weight: 500; font-size: 12px; }
+.score .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.score tr.mine td { background: var(--accent-soft); }
+.score tr.mine td:first-child { border-radius: 10px 0 0 10px; padding-left: 12px; }
+.score tr.mine td:last-child { border-radius: 0 10px 10px 0; }
+
+/* highlights */
+.hl { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.hl li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.hl .ic { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 800; margin-top: 1px; }
 .hl .good .ic { background: var(--good-bg); color: var(--good); }
 .hl .bad .ic { background: var(--bad-bg); color: var(--bad); }
 .hl .neutral .ic { background: var(--accent-soft); color: var(--accent-ink); }
-.chart-box { position: relative; height: 280px; }
-.chart-box.tall { height: 340px; }
+
+/* charts */
+.chart-box { position: relative; height: 260px; }
+.chart-box.tall { height: 320px; }
 .chart-box.short { height: 220px; }
-.tbl-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
-.tbl-tools input, .tbl-tools select { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; }
+
+/* chips */
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.chip { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); }
+.chip b { font-size: 20px; display: flex; align-items: center; gap: 6px; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+.chips.c4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 700px) { .chips.c4 { grid-template-columns: repeat(2, 1fr); } }
+.chip span.l { color: var(--text-2); font-size: 12px; }
+
+/* segmented control */
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: none; color: var(--text-2); font-weight: 600; font-size: 12.5px; padding: 5px 12px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.scope-row { margin-bottom: 18px; }
+
+/* tables */
+.tbl-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+.tbl-tools input, .tbl-tools select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; }
 .tbl-tools input[type=search] { flex: 1 1 220px; min-width: 160px; }
+.tbl-tools .count { margin-left: auto; color: var(--text-3); font-size: 12px; }
 .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-th { background: var(--surface-2); color: var(--text-2); font-weight: 600; font-size: 12px; position: sticky; top: 0; white-space: nowrap; cursor: pointer; user-select: none; }
-th.num, td.num { text-align: right; }
-th .arr { color: var(--accent-ink); }
-tbody tr:hover { background: var(--surface-2); }
-tbody tr:last-child td { border-bottom: 0; }
-td { white-space: nowrap; }
-td.kw { max-width: 320px; min-width: 180px; white-space: normal; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.t th, table.t td { padding: 9px 12px; border-bottom: 1px solid var(--border-2); text-align: left; vertical-align: middle; }
+table.t th { background: var(--surface-2); color: var(--text-2); font-weight: 600; font-size: 12px; position: sticky; top: 0; white-space: nowrap; cursor: pointer; user-select: none; }
+table.t th.num, table.t td.num { text-align: right; }
+table.t th .arr { color: var(--accent-ink); }
+table.t th[title] { text-decoration: underline dotted var(--text-3); text-underline-offset: 3px; }
+table.t tbody tr:hover { background: var(--surface-2); }
+table.t tbody tr:last-child td { border-bottom: 0; }
+table.t td { white-space: nowrap; }
+table.t td.kw { max-width: 340px; min-width: 200px; white-space: normal; }
+td .sub2 { display: block; color: var(--text-3); font-size: 11.5px; }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
 .pill.st-ok { background: var(--good-bg); color: var(--good); }
 .pill.st-bad { background: var(--bad-bg); color: var(--bad); }
 .pill.st-wait { background: var(--warn-bg); color: var(--warn); }
 .pill.st-order { background: var(--accent-soft); color: var(--accent-ink); }
-.up { color: var(--good); font-weight: 700; }
-.down { color: var(--bad); font-weight: 700; }
+.up { color: var(--good); font-weight: 700; font-size: 12px; }
+.down { color: var(--bad); font-weight: 700; font-size: 12px; }
 .muted { color: var(--text-3); }
-.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; color: var(--text-2); font-size: 12.5px; }
-.kgroup + .kgroup { margin-top: 18px; }
-.kgroup h3 { font-size: 14px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
-.kgroup h3 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.kgroup .desc { margin-bottom: 8px; }
-.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 14px; flex-wrap: wrap; }
-.seg button { border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.chip { background: var(--surface-2); border-radius: 10px; padding: 8px 12px; }
-.chip b { font-size: 18px; display: block; }
-.chip span { color: var(--text-2); font-size: 12px; }
-.legend-note { color: var(--text-3); font-size: 11.5px; margin-top: 6px; }
-details.tview { margin-top: 8px; }
-details.tview summary { cursor: pointer; color: var(--text-2); font-size: 12px; }
-footer { max-width: 1280px; margin: 0 auto; padding: 4px 20px 30px; color: var(--text-3); font-size: 12px; }
-@media (max-width: 900px) { .g2, .g3 { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 600px) {
-  main { padding: 12px; } .top-inner { padding: 10px 12px 0; }
-  .sub { display: none; } h1 { font-size: 16px; }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi .value { font-size: 21px; } .card { padding: 12px; }
-  .chart-box { height: 240px; }
-}
-/* --- bản 2 --- */
-.filterbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 0 12px; }
-.filterbar .seg { margin: 0; }
-.filterbar select { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; font-weight: 600; }
-.filterbar .cmp { color: var(--text-2); font-size: 12.5px; }
-.filterbar .partial { color: var(--warn); font-weight: 600; font-size: 12px; }
-.summary { background: var(--accent-soft); color: var(--text); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; }
-.summary b { color: var(--accent-ink); }
-.kgroup + .kgroup { margin-top: 18px; }
-.kgroup h3 { font-size: 14px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
-.kgroup h3 .dot { width: 10px; height: 10px; border-radius: 50%; }
-.kgroup .desc { margin-bottom: 8px; }
-.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; margin-bottom: 14px; flex-wrap: wrap; }
-.seg button { border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-.kpi .label[title] { cursor: help; text-decoration: underline dotted var(--text-3); text-underline-offset: 3px; }
-th[title] { text-decoration: underline dotted var(--text-3); text-underline-offset: 3px; }
+.na { color: var(--text-3); }
+.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; color: var(--text-3); font-size: 12px; }
 .warnflag { color: var(--warn); font-weight: 700; cursor: help; }
-.chip .d { font-size: 11.5px; margin-left: 4px; }
-</style>
+footer { max-width: 1240px; margin: 0 auto; padding: 4px 24px 32px; color: var(--text-3); font-size: 12px; }
 
+@media (max-width: 900px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  main { padding: 14px; } .top-inner { padding: 10px 14px 0; }
+  .sub { display: none; } h1 { font-size: 15px; }
+  .card { padding: 14px; } .kpi .value { font-size: 21px; }
+  .chart-box { height: 230px; }
+  .score .v { font-size: 16px; } .score td, .score th { padding-left: 8px; padding-right: 8px; }
+}
+</style>
 </head>
 <body>
 <header class="top">
@@ -167,131 +193,130 @@ th[title] { text-decoration: underline dotted var(--text-3); text-underline-offs
     <div class="title-row">
       <div class="logo">SEO</div>
       <div>
-        <h1>Report SEO · fpt.vn/tin-tuc</h1>
+        <h1>SEO Report · fpt.vn/tin-tuc</h1>
         <div class="sub" id="subline"></div>
       </div>
       <div class="controls">
-        <button class="swatch" data-p="orange" title="Cam FPT" aria-label="Bộ màu cam FPT" style="background:#f37021"></button>
-        <button class="swatch" data-p="blue" title="Xanh dương" aria-label="Bộ màu xanh dương" style="background:#0b5cad"></button>
-        <button class="swatch" data-p="green" title="Xanh lá" aria-label="Bộ màu xanh lá" style="background:#2ead4b"></button>
-        <button class="btn" id="themeBtn" aria-label="Đổi sáng/tối"></button>
+        <button class="swatch" data-p="orange" title="FPT orange" aria-label="Orange palette" style="background:#ea580c"></button>
+        <button class="swatch" data-p="blue" title="Blue" aria-label="Blue palette" style="background:#2563eb"></button>
+        <button class="swatch" data-p="green" title="Green" aria-label="Green palette" style="background:#059669"></button>
+        <button class="btn" id="themeBtn" aria-label="Toggle light/dark"></button>
       </div>
     </div>
     <nav class="tabs" role="tablist" id="tabs"></nav>
     <div class="filterbar">
       <div class="seg" id="granSeg"></div>
-      <select id="periodSel" aria-label="Chọn kỳ"></select>
+      <select id="periodSel" aria-label="Period"></select>
       <span class="cmp" id="cmpText"></span>
     </div>
   </div>
 </header>
 
 <main>
-  <div class="banner" id="sampleBanner" hidden>Đây là DỮ LIỆU MẪU để xem thử giao diện. Số liệu thật sẽ có sau lần chạy đầu tiên trên GitHub.</div>
-  <details class="notes" id="notesBox" hidden><summary>Nguồn số liệu và giới hạn hiện tại</summary><ul id="notesList"></ul></details>
+  <div class="banner" id="sampleBanner" hidden>SAMPLE DATA – for previewing the layout only.</div>
+  <details class="notes" id="notesBox" hidden><summary>Data sources &amp; coverage</summary><ul id="notesList"></ul></details>
 
-  <section class="tab" id="tab-overview">
-    <div class="summary" id="sum-overview"></div>
-    <div id="kpis"></div>
-    <div class="chips" id="shareChips" style="margin-top:16px"></div>
+  <section class="tab stack" id="tab-overview">
+    <p class="summary" id="sum-overview"></p>
+    <div class="card"><div class="card-h"><div><h2>Scorecard</h2><p class="desc" id="scoreDesc"></p></div></div><div class="tbl-wrap" style="border:0"><table class="score" id="scorecard"></table></div></div>
+    <div class="kpis" id="mineKpis"></div>
     <div class="grid g2">
-      <div class="card"><h2>3 điểm nổi bật</h2><p class="desc">Tự rút ra từ số liệu của kỳ đang chọn.</p><ul class="hl" id="highlights"></ul></div>
-      <div class="card"><h2>Từ khóa By Thanh trong Top 3 và Top 10</h2><p class="desc">Hạng cuối mỗi kỳ, theo vị trí trung bình trên Google Search Console.</p><div class="chart-box short"><canvas id="c-topline"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Highlights</h2><p class="desc">Generated from the selected period.</p></div></div><ul class="hl" id="highlights"></ul></div>
+      <div class="card"><div class="card-h"><div><h2>Mine: articles in Top 3 / Top 10</h2><p class="desc">Average Google position at the end of each period.</p></div></div><div class="chart-box short"><canvas id="c-topline"></canvas></div></div>
     </div>
-    <div class="card"><h2>Click từ Google: By Thanh và phần còn lại của blog</h2><p class="desc">Hai lớp chồng lên nhau, tổng chiều cao bằng toàn blog /tin-tuc/. Đường đứt đánh dấu tháng 9/2026, lúc team bắt đầu.</p><div class="chart-box short"><canvas id="c-ov-clicks"></canvas></div></div>
+    <div class="card"><div class="card-h"><div><h2>Google clicks: Mine vs rest of blog</h2><p class="desc">Stacked; the total equals the whole /tin-tuc/ blog. Dashed line = team start (Sep 2026).</p></div></div><div class="chart-box"><canvas id="c-ov-clicks"></canvas></div></div>
   </section>
 
   <section class="tab" id="tab-gsc">
-    <div class="summary" id="sum-gsc"></div>
-    <div class="seg" data-scope-seg></div>
+    <p class="summary" id="sum-gsc"></p>
+    <div class="seg scope-row" data-scope-seg></div>
     <div class="grid g2">
-      <div class="card"><h2>Click</h2><p class="desc" id="gscDesc"></p><div class="chart-box"><canvas id="c-gsc-c"></canvas></div></div>
-      <div class="card"><h2>Hiển thị</h2><p class="desc">Số lần trang xuất hiện trên kết quả Google.</p><div class="chart-box"><canvas id="c-gsc-i"></canvas></div></div>
-      <div class="card"><h2>CTR</h2><p class="desc">Click ÷ hiển thị.</p><div class="chart-box"><canvas id="c-gsc-ctr"></canvas></div></div>
-      <div class="card"><h2>Vị trí trung bình</h2><p class="desc">Càng thấp càng tốt (trục đảo ngược).</p><div class="chart-box"><canvas id="c-gsc-pos"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Clicks</h2><p class="desc">Dashed = incomplete period (GSC lags 2–3 days).</p></div></div><div class="chart-box"><canvas id="c-gsc-c"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Impressions</h2><p class="desc">Times a page appeared in Google results.</p></div></div><div class="chart-box"><canvas id="c-gsc-i"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>CTR</h2><p class="desc">Clicks ÷ impressions.</p></div></div><div class="chart-box"><canvas id="c-gsc-ctr"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Average position</h2><p class="desc">Lower is better (axis reversed).</p></div></div><div class="chart-box"><canvas id="c-gsc-pos"></canvas></div></div>
     </div>
-    <div class="card"><h2>Bài hiển thị cao nhưng CTR thấp</h2><p class="desc" id="lowCtrDesc"></p><div id="t-lowctr"></div></div>
-    <div class="card"><h2>Truy vấn mới</h2><p class="desc" id="newQDesc"></p><div id="t-newq"></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><div><h2>High impressions, low CTR</h2><p class="desc" id="lowCtrDesc"></p></div></div><div id="t-lowctr"></div></div>
+    <div class="card" style="margin-top:18px" id="newQCard"><div class="card-h"><div><h2>New queries</h2><p class="desc" id="newQDesc"></p></div></div><div id="t-newq"></div></div>
   </section>
 
   <section class="tab" id="tab-ga4">
-    <div class="summary" id="sum-ga4"></div>
-    <div class="seg" data-scope-seg></div>
+    <p class="summary" id="sum-ga4"></p>
+    <div class="seg scope-row" data-scope-seg></div>
     <div class="grid g2">
-      <div class="card"><h2>Phiên</h2><p class="desc">Phiên bắt đầu từ trang thuộc phạm vi đang chọn (landing page).</p><div class="chart-box"><canvas id="c-ga-s"></canvas></div></div>
-      <div class="card"><h2>Thời gian tương tác TB mỗi phiên</h2><p class="desc">Tổng thời gian tương tác ÷ số phiên.</p><div class="chart-box"><canvas id="c-ga-eng"></canvas></div></div>
-      <div class="card"><h2>Chuyển đổi (key events)</h2><p class="desc">Tổng số sự kiện chính trong GA4.</p><div class="chart-box"><canvas id="c-ga-conv"></canvas></div></div>
-      <div class="card"><h2>Tỷ lệ chuyển đổi</h2><p class="desc">Key events ÷ phiên.</p><div class="chart-box"><canvas id="c-ga-rate"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Sessions</h2><p class="desc">Sessions that landed on a page in this scope.</p></div></div><div class="chart-box"><canvas id="c-ga-s"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Engagement time per session</h2><p class="desc">Total engagement time ÷ sessions.</p></div></div><div class="chart-box"><canvas id="c-ga-eng"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Key events</h2><p class="desc">GA4 key events (conversions).</p></div></div><div class="chart-box"><canvas id="c-ga-conv"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Key events per session</h2><p class="desc">Key events ÷ sessions.</p></div></div><div class="chart-box"><canvas id="c-ga-rate"></canvas></div></div>
     </div>
-    <div class="card"><h2>Bài By Thanh mang về nhiều chuyển đổi nhất trong kỳ</h2><div id="t-topconv"></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><div><h2>Mine: top articles by key events</h2></div></div><div id="t-topconv"></div></div>
   </section>
 
   <section class="tab" id="tab-ranking">
-    <div class="summary" id="sum-ranking"></div>
+    <p class="summary" id="sum-ranking"></p>
     <div class="chips" id="rankChips"></div>
-    <div class="card"><h2>Phân bố thứ hạng theo thời gian</h2><p class="desc">Hạng của từ khóa chính mỗi bài (vị trí trung bình GSC), lấy ở cuối mỗi kỳ.</p><div class="chart-box tall"><canvas id="c-rankdist"></canvas></div></div>
-    <div class="grid g2">
-      <div class="card"><h2>Từ khóa tăng mạnh</h2><p class="desc" id="moverDesc"></p><div id="t-up"></div></div>
-      <div class="card"><h2>Từ khóa giảm mạnh</h2><p class="desc">"—" là chưa có hạng trên Google.</p><div id="t-down"></div></div>
+    <div class="card"><div class="card-h"><div><h2>Ranking distribution over time</h2><p class="desc">Published Mine articles, grouped by average Google position.</p></div></div><div class="chart-box tall"><canvas id="c-rankdist"></canvas></div></div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><div class="card-h"><div><h2>Biggest gains</h2><p class="desc" id="moverDesc"></p></div></div><div id="t-up"></div></div>
+      <div class="card"><div class="card-h"><div><h2>Biggest drops</h2><p class="desc">Same comparison, articles that lost places.</p></div></div><div id="t-down"></div></div>
     </div>
-    <div class="card"><h2>Sắp lên Top 3 (đang hạng 4–10)</h2><p class="desc">Nên ưu tiên tối ưu: bổ sung nội dung, internal link, cải thiện title/meta.</p><div id="t-near"></div></div>
-    <div class="card"><h2>Từ khóa đang để trang khác xếp hạng</h2><p class="desc">Google đang ưu tiên một URL khác thay vì bài viết của từ khóa này (có thể trùng nội dung, nên kiểm tra).</p><div id="t-cannibal"></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><div><h2>Striking distance (position 4–10)</h2><p class="desc">Best candidates for a push to Top 3: expand content, add internal links, improve title/meta.</p></div></div><div id="t-near"></div></div>
+    <div class="card" style="margin-top:18px" id="cannibalCard"><div class="card-h"><div><h2>Another URL is ranking instead</h2><p class="desc">Google prefers a different page for this keyword – check for overlap.</p></div></div><div id="t-cannibal"></div></div>
   </section>
 
   <section class="tab" id="tab-internet">
-    <div class="summary" id="sum-internet"></div>
-    <div class="chips" id="netChips"></div>
-    <div class="card"><h2>Hiệu quả theo dạng bài</h2><p class="desc">Dạng bài được tự nhận diện từ từ khóa (là gì, so sánh, cách/hướng dẫn, lỗi, top/review). ▲▼ so với kỳ trước.</p><div id="t-intent"></div></div>
-    <div class="grid g2">
-      <div class="card"><h2>Click theo dạng bài</h2><p class="desc">Theo từng kỳ.</p><div class="chart-box"><canvas id="c-net-click"></canvas></div></div>
-      <div class="card"><h2>Click TB mỗi bài theo dạng</h2><p class="desc">Trong kỳ đang chọn, chỉ tính bài đã xuất bản.</p><div class="chart-box"><canvas id="c-net-per"></canvas></div></div>
+    <p class="summary" id="sum-internet"></p>
+    <div class="chips c4" id="netChips"></div>
+    <div class="card"><div class="card-h"><div><h2>Performance by article type</h2><p class="desc">Type is detected from the keyword (what is, comparison, how-to, troubleshooting, top/review). Change vs previous period.</p></div></div><div id="t-intent"></div></div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><div class="card-h"><div><h2>Clicks by article type</h2></div></div><div class="chart-box"><canvas id="c-net-click"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Clicks per article by type</h2><p class="desc">Selected period, published articles only.</p></div></div><div class="chart-box"><canvas id="c-net-per"></canvas></div></div>
     </div>
-    <div class="card"><h2>Bài Audit: trước và sau khi cập nhật</h2><p class="desc" id="auditDesc"></p><div id="t-audit"></div></div>
-    <div class="card"><h2>Tất cả bài Internet</h2><p class="desc">Số liệu trong kỳ đang chọn.</p><div id="t-net"></div></div>
+    <div class="card" style="margin-top:18px" id="auditCard"><div class="card-h"><div><h2>Audits: before vs after update</h2><p class="desc" id="auditDesc"></p></div></div><div id="t-audit"></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><div><h2>All Internet articles</h2><p class="desc">Selected period.</p></div></div><div id="t-net"></div></div>
   </section>
 
   <section class="tab" id="tab-topic">
-    <div class="summary" id="sum-topic"></div>
+    <p class="summary" id="sum-topic"></p>
     <div class="grid g2">
-      <div class="card"><h2>Click TB mỗi bài theo nhóm</h2><p class="desc">Trong kỳ đang chọn.</p><div class="chart-box"><canvas id="c-topic-click"></canvas></div></div>
-      <div class="card"><h2>% bài Top 3 theo nhóm</h2><p class="desc">Cuối kỳ đang chọn, trên số bài đã xuất bản.</p><div class="chart-box"><canvas id="c-topic-top3"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Clicks per article by group</h2><p class="desc">Selected period.</p></div></div><div class="chart-box"><canvas id="c-topic-click"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>% of articles in Top 3 by group</h2><p class="desc">End of selected period, published articles.</p></div></div><div class="chart-box"><canvas id="c-topic-top3"></canvas></div></div>
     </div>
-    <div class="card"><h2>So sánh nhóm</h2><div id="t-groups"></div></div>
-    <div class="card"><h2>Độ phủ Topic Cluster</h2><p class="desc">Số keyword trong sheet "Topic Cluster" đã có bài viết (khớp đúng chữ ở cột Keywords).</p><div id="t-coverage"></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><div><h2>Group comparison</h2></div></div><div id="t-groups"></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><div><h2>Topic Cluster coverage</h2><p class="desc">Keywords in the “Topic Cluster” sheet that already have an article (exact keyword match).</p></div></div><div id="t-coverage"></div></div>
   </section>
 
   <section class="tab" id="tab-progress">
-    <div class="summary" id="sum-progress"></div>
+    <p class="summary" id="sum-progress"></p>
     <div class="chips" id="progChips"></div>
-    <div class="card"><h2>Số bài theo kỳ, chia theo trạng thái</h2><p class="desc">Bài đã xuất bản tính theo ngày xuất bản; bài chưa xuất bản tính theo deadline.</p><div class="chart-box tall"><canvas id="c-progress"></canvas></div></div>
-    <div class="card"><h2>Bài tồn hiện tại: Cần sửa · Đợi duyệt · Đã order</h2><p class="desc">Trạng thái mới nhất trong sheet (không phụ thuộc kỳ), xếp theo số ngày quá deadline.</p><div id="t-backlog"></div></div>
+    <div class="card"><div class="card-h"><div><h2>Articles per period by status</h2><p class="desc">Published articles count by publish date; unpublished ones by deadline.</p></div></div><div class="chart-box tall"><canvas id="c-progress"></canvas></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><div><h2>Open backlog: Needs fixes · In review · Assigned</h2><p class="desc">Latest status in the sheet (independent of period), sorted by days overdue.</p></div></div><div id="t-backlog"></div></div>
   </section>
 
   <section class="tab" id="tab-pic">
-    <div class="summary" id="sum-pic"></div>
-    <div class="card"><h2>PIC trong kỳ</h2><p class="desc">Bài được giao = bài có deadline trong kỳ. Tỷ lệ duyệt = (Đã duyệt + Đã sửa) ÷ bài được giao. Phiên TB/bài = phiên trong kỳ của các bài PIC đã xuất bản.</p><div id="t-pics"></div></div>
-    <div class="grid g2">
-      <div class="card"><h2>Số bài được giao theo tháng</h2><p class="desc">Mỗi cột là một tháng; bạn đã nghỉ chỉ xuất hiện ở các tháng có bài.</p><div class="chart-box tall"><canvas id="c-pic-month"></canvas></div></div>
-      <div class="card"><h2>Bảng PIC × tháng</h2><p class="desc">Số bài được giao / số bài đã duyệt.</p><div id="t-picmonth"></div></div>
+    <p class="summary" id="sum-pic"></p>
+    <div class="card"><div class="card-h"><div><h2>Writers in period</h2><p class="desc">Assigned = deadline in period. Approval rate = (Approved + Revised) ÷ assigned.</p></div></div><div id="t-pics"></div></div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><div class="card-h"><div><h2>Assigned articles per month</h2><p class="desc">Writers who left only appear in months they had work.</p></div></div><div class="chart-box tall"><canvas id="c-pic-month"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Writer × month</h2><p class="desc">Assigned / approved.</p></div></div><div id="t-picmonth"></div></div>
     </div>
   </section>
 
   <section class="tab" id="tab-articles">
     <div class="card">
-      <h2>Tất cả bài viết</h2>
-      <p class="desc">Ghép sheet + GSC + GA4 + Leads theo URL; số click/phiên là của kỳ đang chọn. Bấm tiêu đề cột để sắp xếp.</p>
+      <div class="card-h"><div><h2>All articles</h2><p class="desc">Sheet + Search Console + GA4 + Leads, matched by URL. Numbers are for the selected period. Click a column header to sort.</p></div></div>
       <div id="t-articles"></div>
     </div>
   </section>
 
   <section class="tab" id="tab-leads">
-    <div class="summary" id="sum-leads"></div>
+    <p class="summary" id="sum-leads"></p>
     <div class="chips" id="leadChips"></div>
     <div class="grid g2">
-      <div class="card"><h2>KHTN theo nhóm bài</h2><p class="desc" id="leadDesc"></p><div class="chart-box short"><canvas id="c-leads"></canvas></div></div>
-      <div class="card"><h2>Tổng hợp theo nhóm</h2><div id="t-leadgroups"></div></div>
+      <div class="card"><div class="card-h"><div><h2>Leads by group</h2><p class="desc" id="leadDesc"></p></div></div><div class="chart-box short"><canvas id="c-leads"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h2>Summary by group</h2></div></div><div id="t-leadgroups"></div></div>
     </div>
-    <div class="card"><h2>Bài viết mang về khách hàng</h2><p class="desc">Bài nhóm Internet được xếp lên đầu. Leads lấy theo khoảng thời gian cố định trong sheet Leads.</p><div id="t-leads"></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><div><h2>Articles that bring leads</h2><p class="desc">Internet articles first. Lead period is fixed by the filter in the Leads sheet.</p></div></div><div id="t-leads"></div></div>
   </section>
 </main>
 <footer id="foot"></footer>
@@ -299,52 +324,57 @@ th[title] { text-decoration: underline dotted var(--text-3); text-underline-offs
 <script>
 {
 const D = /*__DATA__*/null;
-const W = D.weeks, NW = W.length;
+const W = D.weeks, NW = W.length, MO = D.months;
 
-// ============================================================ định dạng
-const nf = new Intl.NumberFormat('vi-VN');
+// ============================================================ formatting
+const LOC = 'en-US', nf = new Intl.NumberFormat(LOC);
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const NA = '<span class="na">–</span>';
+const compact = v => { const a = Math.abs(v);
+  if (a >= 1e6) return (v / 1e6).toLocaleString(LOC, {maximumFractionDigits: a >= 1e7 ? 1 : 2}) + 'M';
+  if (a >= 1e4) return (v / 1e3).toLocaleString(LOC, {maximumFractionDigits: 1}) + 'K';
+  return nf.format(Math.round(v)); };
 const fmt = {
-  int: v => v == null ? '—' : nf.format(Math.round(v)),
-  pct: v => v == null ? '—' : (v * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1, minimumFractionDigits: 1}) + '%',
-  pct0: v => v == null ? '—' : Math.round(v * 100) + '%',
-  dec: v => v == null ? '—' : v.toLocaleString('vi-VN', {maximumFractionDigits: 1, minimumFractionDigits: 1}),
-  sec: v => v == null ? '—' : (v >= 60 ? Math.floor(v / 60) + 'p ' + Math.round(v % 60) + 's' : Math.round(v) + 's'),
-  txt: v => v == null || v === '' ? '—' : esc(v),
-  date: v => v ? v.split('-').reverse().join('/') : '—',
+  int: v => v == null ? '–' : nf.format(Math.round(v)),
+  big: v => v == null ? '–' : compact(v),
+  pct: v => v == null ? '–' : (v * 100).toLocaleString(LOC, (d => ({maximumFractionDigits: d, minimumFractionDigits: d}))(v && Math.abs(v) < 0.01 ? 2 : 1)) + '%',
+  pct0: v => v == null ? '–' : Math.round(v * 100) + '%',
+  dec: v => v == null ? '–' : v.toLocaleString(LOC, {maximumFractionDigits: 1, minimumFractionDigits: 1}),
+  sec: v => v == null ? '–' : (v >= 60 ? Math.floor(v / 60) + 'm ' + Math.round(v % 60) + 's' : Math.round(v) + 's'),
+  txt: v => v == null || v === '' ? '–' : esc(v),
+  date: v => { if (!v) return '–'; const [y, m, d] = v.split('-'); return `${+d} ${MN[+m - 1]} ${y}`; },
 };
+// table cells: missing values in muted grey
+const cell = (f, v) => v == null || v === '' ? NA : fmt[f](v);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const shortUrl = u => (u || '').replace(/^https?:\/\/(www\.)?fpt\.vn/, '');
-const dmy = s => { const [y, m, d] = s.split('-'); return `${+d}/${+m}`; };
+const dm = s => { const [y, m, d] = s.split('-'); return `${+d} ${MN[+m - 1]}`; };
 const GLOSS = {
-  'Click': 'Số lần người dùng bấm vào kết quả Google để vào trang.',
-  'Hiển thị': 'Số lần trang xuất hiện trên kết quả tìm kiếm Google.',
-  'CTR': 'Tỷ lệ click = click ÷ hiển thị.',
-  'Vị trí TB': 'Vị trí trung bình trên Google, càng nhỏ càng tốt.',
-  'Phiên': 'Số phiên truy cập (GA4) bắt đầu từ trang thuộc phạm vi.',
-  'Chuyển đổi': 'Số key event trong GA4 (đăng ký, gọi điện, để lại thông tin…).',
-  'Bài xuất bản': 'Số bài có ngày xuất bản trong kỳ.',
-  'KW Top 3': 'Số từ khóa chính có vị trí ≤ 3 ở cuối kỳ (GSC).',
-  'KW Top 10': 'Số từ khóa chính có vị trí ≤ 10 ở cuối kỳ (GSC).',
-  'KHTN': 'Khách hàng tiềm năng ghi nhận trong sheet Leads.',
+  'Clicks': 'Times people clicked through from Google search results.',
+  'Impressions': 'Times a page appeared in Google search results.',
+  'CTR': 'Click-through rate = clicks ÷ impressions.',
+  'Avg. position': 'Average position in Google results. Lower is better.',
+  'Sessions': 'GA4 sessions that started on a page in this scope.',
+  'Key events': 'GA4 key events (sign-ups, calls, lead forms…).',
+  'Published': 'Articles with a publish date in the period.',
+  'Top 3': 'Published articles whose average Google position is ≤ 3 at the end of the period.',
+  'Top 10': 'Published articles whose average Google position is ≤ 10 at the end of the period.',
+  'Leads': 'Potential customers (KHTN) recorded in the Leads sheet.',
+  'Orders': 'Successful orders (Đơn thành công) in the Leads sheet.',
 };
+const pctChange = (cur, prev) => cur == null || prev == null || prev === 0 ? null : (cur - prev) / Math.abs(prev);
 const delta = (cur, prev, better) => {
-  if (cur == null || prev == null || prev === 0) return '';
-  const ch = (cur - prev) / Math.abs(prev), flat = Math.abs(ch) < 0.005, good = (ch > 0) === (better !== 'down');
-  return `<span class="delta ${flat ? 'flat' : good ? 'good' : 'bad'}">${flat ? '■' : ch > 0 ? '▲' : '▼'} ${Math.abs(ch * 100).toLocaleString('vi-VN', {maximumFractionDigits: 1})}%</span>`;
+  const ch = pctChange(cur, prev); if (ch == null) return '';
+  const flat = Math.abs(ch) < 0.005, good = (ch > 0) === (better !== 'down');
+  const v = Math.abs(ch * 100), txt = v >= 1000 ? '>999' : v.toLocaleString(LOC, {maximumFractionDigits: v < 10 ? 1 : 0});
+  return `<span class="delta ${flat ? 'flat' : good ? 'good' : 'bad'}" title="vs previous period">${flat ? '■' : ch > 0 ? '▲' : '▼'} ${txt}%</span>`;
 };
-const dtext = (cur, prev) => {
-  if (cur == null || prev == null || prev === 0) return '';
-  const ch = (cur - prev) / Math.abs(prev);
-  return (ch >= 0 ? 'tăng ' : 'giảm ') + Math.abs(ch * 100).toLocaleString('vi-VN', {maximumFractionDigits: 0}) + '%';
-};
+const dtext = (cur, prev) => { const ch = pctChange(cur, prev); if (ch == null) return '';
+  return (ch >= 0 ? 'up ' : 'down ') + Math.abs(ch * 100).toLocaleString(LOC, {maximumFractionDigits: 0}) + '%'; };
 
-// ============================================================ kỳ thời gian
-const GRANS = [['week', 'Tuần'], ['month', 'Tháng'], ['year', 'Năm']];
-const pad = n => String(n).padStart(2, '0');
-// Tuần dùng số liệu theo tuần ISO; tháng/năm dùng số liệu theo tháng dương lịch (so sánh chính xác).
-// p.wk = các tuần thuộc kỳ (dùng cho thứ hạng: lấy hạng tuần cuối của kỳ).
-const MO = D.months;
+// ============================================================ periods
+const GRANS = [['week', 'Week'], ['month', 'Month'], ['year', 'Year']];
 function buildPeriods(g) {
   const src = g === 'week' ? W : MO, map = new Map();
   src.forEach((x, i) => {
@@ -354,8 +384,9 @@ function buildPeriods(g) {
   });
   return [...map.values()].map(p => {
     const f = src[p.idx[0]], l = src[p.idx[p.idx.length - 1]];
-    p.label = g === 'week' ? `Tuần ${f.n} (${dmy(f.s)}–${dmy(f.e)})` : g === 'month' ? `Tháng ${+p.key.slice(5)}/${p.key.slice(0, 4)}` : `Năm ${p.key}`;
-    p.short = g === 'week' ? `T${f.n}` : g === 'month' ? `Th${+p.key.slice(5)}` : p.key;
+    const mo = g === 'month' ? MN[+p.key.slice(5) - 1] : '';
+    p.label = g === 'week' ? `Week ${f.n} (${dm(f.s)} – ${dm(f.e)})` : g === 'month' ? `${mo} ${p.key.slice(0, 4)}` : p.key;
+    p.short = g === 'week' ? `W${f.n}` : g === 'month' ? mo : p.key;
     p.gc = p.idx.every(i => src[i].gc); p.ac = p.idx.every(i => src[i].ac);
     p.start = f.s; p.end = l.e;
     p.wk = g === 'week' ? p.idx : W.map((w, i) => i).filter(i => W[i].e >= p.start && W[i].e <= p.end);
@@ -369,19 +400,28 @@ function defaultKey(g) { const ps = PERIODS[g]; const done = ps.filter(p => p.gc
 if (!PERIODS[gran].some(p => p.key === pkey)) pkey = defaultKey(gran);
 const cur = () => PERIODS[gran].find(p => p.key === pkey);
 const prevP = () => { const ps = PERIODS[gran], i = ps.findIndex(p => p.key === pkey); return i > 0 ? ps[i - 1] : null; };
-// Biểu đồ xu hướng: chia theo tuần nếu đang xem tuần, theo tháng nếu xem tháng/năm
+// Trend charts: weekly buckets when viewing weeks, monthly otherwise
 const buckets = () => PERIODS[gran === 'week' ? 'week' : 'month'];
 const bucketOfCur = () => { const b = buckets(), c = cur(), e = c.end < D.meta.today ? c.end : D.meta.today; return b.findIndex(x => x.start <= e && e <= x.end); };
 const teamBucket = () => buckets().findIndex(b => b.end >= D.meta.team_start);
+// Trim leading empty buckets so charts start where data starts
+const trimLead = (bs, has) => { const i = bs.findIndex(has); return i > 0 ? bs.slice(i) : bs; };
 
-// ============================================================ cộng dồn
+// ============================================================ aggregation
 const sum = (arr, idx) => { let t = null; for (const i of idx) if (arr[i] != null) t = (t || 0) + arr[i]; return t; };
 function agg(scope, p) {
-  const S = (p.src === 'm' ? D.mseries : D.series)[scope], idx = p.idx; if (!S) return null;
+  const S = (p.src === 'm' ? D.mseries : D.series)[scope], idx = p.idx; if (!S) return {};
   const c = sum(S.c, idx), i = sum(S.i, idx), pw = sum(S.pw, idx), s = sum(S.s, idx), eng = sum(S.eng, idx), conv = sum(S.conv, idx);
   return {c, i, ctr: c != null && i ? c / i : null, pos: pw != null && i ? pw / i : null, s, u: sum(S.u, idx), v: sum(S.v, idx),
           eng: eng != null && s ? eng / s : null, conv, rate: conv != null && s ? conv / s : null};
 }
+// Per-article data availability: a period only shows 0 when data exists for it, otherwise "–"
+const hasArtG = {w: new Set(), m: new Set()}, hasArtA = {w: new Set(), m: new Set()};
+for (const a of D.articles) {
+  Object.keys(a.g).forEach(k => hasArtG.w.add(+k)); Object.keys(a.gm).forEach(k => hasArtG.m.add(+k));
+  Object.keys(a.a).forEach(k => hasArtA.w.add(+k)); Object.keys(a.am).forEach(k => hasArtA.m.add(+k));
+}
+const covered = (set, p) => p.idx.some(k => set[p.src].has(k));
 function aggArt(a, p) {
   let c = 0, i = 0, pw = 0, s = 0, conv = 0, eng = 0, hasG = false, hasA = false;
   const G = p.src === 'm' ? a.gm : a.g, AA = p.src === 'm' ? a.am : a.a;
@@ -389,17 +429,17 @@ function aggArt(a, p) {
     const g = G[k]; if (g) { c += g[0]; i += g[1]; pw += g[2]; hasG = true; }
     const x = AA[k]; if (x) { s += x[0]; conv += x[1]; eng += x[2]; hasA = true; }
   }
-  return {c: hasG ? c : (a.url ? 0 : null), i: hasG ? i : (a.url ? 0 : null), ctr: i ? c / i : null, pos: i ? pw / i : null,
-          s: hasA ? s : (a.url ? 0 : null), conv: hasA ? conv : (a.url ? 0 : null), eng: s ? eng / s : null};
+  const gOk = a.url && !a.dup && covered(hasArtG, p), aOk = a.url && !a.dup && covered(hasArtA, p);
+  return {c: hasG ? c : (gOk ? 0 : null), i: hasG ? i : (gOk ? 0 : null), ctr: i ? c / i : null, pos: i ? pw / i : null,
+          s: hasA ? s : (aOk ? 0 : null), conv: hasA ? conv : (aOk ? 0 : null), eng: s ? eng / s : null};
 }
-// Hạng cuối kỳ: lấy tuần gần nhất trong kỳ có dữ liệu
 function rankAt(obj, p) { const idx = p && (p.wk || p.idx); if (!idx) return null; for (let j = idx.length - 1; j >= 0; j--) { const v = obj[idx[j]]; if (v != null) return v; } return null; }
-const isPub = (a, endIso) => a.url && a.pub && a.pub <= endIso;
+const isPub = (a, endIso) => a.url && !a.dup && a.pub && a.pub <= endIso;
 const inP = (iso, p) => iso && iso >= p.start && iso <= p.end;
 
 // ============================================================ tabs
-const TABS = [['overview','Tổng quan'],['gsc','GSC'],['ga4','GA4'],['ranking','Ranking'],['internet','Internet'],['topic','Topic'],
-              ['progress','Tiến độ'],['pic','PIC'],['articles','Bài viết'],['leads','Leads']];
+const TABS = [['overview','Overview'],['gsc','Search Console'],['ga4','GA4'],['ranking','Rankings'],['internet','Internet'],['topic','Topics'],
+              ['progress','Progress'],['pic','Writers'],['articles','Articles'],['leads','Leads']];
 const tabsEl = document.getElementById('tabs');
 let activeTab = null;
 const rendered = {};
@@ -411,14 +451,14 @@ function showTab(id) {
   try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) {}
   if (rendered[id] !== stamp()) { rendered[id] = stamp(); RENDER[id](); }
 }
-const stamp = () => gran + '|' + pkey + '|' + scope;
+const stamp = () => gran + '|' + pkey + '|' + scope + '|' + document.documentElement.dataset.theme + document.documentElement.dataset.palette;
 TABS.forEach(([id, name]) => {
   const b = document.createElement('button');
   b.textContent = name; b.dataset.t = id; b.setAttribute('role', 'tab'); b.onclick = () => showTab(id);
   tabsEl.appendChild(b);
 });
 
-// ============================================================ biểu đồ
+// ============================================================ charts
 const charts = {}, chartDefs = {};
 function chart(id, build) { chartDefs[id] = build; drawChart(id); }
 function drawChart(id) {
@@ -428,74 +468,85 @@ function drawChart(id) {
   charts[id] = new Chart(el, buildCfg(chartDefs[id]()));
 }
 function buildCfg(cfg) {
-  Chart.defaults.font.family = css('--font'); Chart.defaults.color = css('--text-2'); Chart.defaults.locale = 'vi-VN';
+  Chart.defaults.font.family = css('--font'); Chart.defaults.font.size = 11.5; Chart.defaults.color = css('--text-3'); Chart.defaults.locale = LOC;
   const o = cfg.options = cfg.options || {};
-  o.responsive = true; o.maintainAspectRatio = false;
+  o.responsive = true; o.maintainAspectRatio = false; o.animation = {duration: 300};
   o.interaction = o.interaction || {mode: 'index', intersect: false};
-  const f = cfg._fmt || fmt.int;
+  const f = cfg._fmt || fmt.int, tf = cfg._tick || (v => compact(v));
   o.plugins = Object.assign({
-    legend: {display: (cfg.data.datasets || []).length > 1, position: 'bottom', labels: {usePointStyle: true, boxWidth: 8, boxHeight: 8}},
-    tooltip: {backgroundColor: css('--surface'), titleColor: css('--text'), bodyColor: css('--text'), borderColor: css('--border'),
-              borderWidth: 1, padding: 10, usePointStyle: true, boxWidth: 8, boxHeight: 8,
+    legend: {display: (cfg.data.datasets || []).length > 1, position: 'bottom', labels: {usePointStyle: true, boxWidth: 7, boxHeight: 7, padding: 14, color: css('--text-2')}},
+    tooltip: {backgroundColor: css('--surface'), titleColor: css('--text'), bodyColor: css('--text-2'), borderColor: css('--border'),
+              borderWidth: 1, padding: 10, usePointStyle: true, boxWidth: 7, boxHeight: 7, titleFont: {weight: '700'},
               callbacks: {label: c => ' ' + (c.dataset.label ? c.dataset.label + ': ' : '') + f(c.raw)}}
   }, o.plugins || {});
   o.scales = o.scales || {};
-  for (const ax of Object.values(o.scales)) {
+  for (const [k, ax] of Object.entries(o.scales)) {
     ax.grid = Object.assign({color: css('--grid'), drawTicks: false}, ax.grid || {});
     ax.border = {display: false};
-    ax.ticks = Object.assign({padding: 6}, ax.ticks || {});
+    ax.ticks = Object.assign({padding: 8}, ax.ticks || {});
+    const numeric = (k === 'y' && o.indexAxis !== 'y') || (k === 'x' && o.indexAxis === 'y');
+    if (numeric && !ax.ticks.callback) ax.ticks.callback = v => tf(v);
   }
   cfg.plugins = (cfg.plugins || []).concat([markerPlugin]);
   return cfg;
 }
-// Đường đứt = team bắt đầu ; dải mờ = kỳ đang chọn
+// dashed line = team start; shaded band = selected period
 const markerPlugin = {
   id: 'marker',
   beforeDatasetsDraw(c) {
     const m = c.options.plugins.marker; if (!m || m.sel == null || m.sel < 0) return;
     const x = c.scales.x, w = (x.getPixelForValue(1) - x.getPixelForValue(0)) || 20, px = x.getPixelForValue(m.sel);
-    const ctx = c.ctx; ctx.save(); ctx.fillStyle = css('--accent-soft'); ctx.globalAlpha = .7;
+    const ctx = c.ctx; ctx.save(); ctx.fillStyle = css('--accent-soft'); ctx.globalAlpha = .8;
     ctx.fillRect(px - w / 2, c.chartArea.top, w, c.chartArea.bottom - c.chartArea.top); ctx.restore();
   },
   afterDatasetsDraw(c) {
     const m = c.options.plugins.marker; if (!m || m.team == null || m.team < 0) return;
     const x = c.scales.x.getPixelForValue(m.team), {top, bottom} = c.chartArea, ctx = c.ctx;
-    ctx.save(); ctx.strokeStyle = css('--text-3'); ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    ctx.save(); ctx.strokeStyle = css('--text-3'); ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
-    ctx.setLineDash([]); ctx.fillStyle = css('--text-2'); ctx.font = '600 11px ' + css('--font');
-    ctx.textAlign = x > c.chartArea.right - 110 ? 'right' : 'left';
-    ctx.fillText('Team bắt đầu', x + (ctx.textAlign === 'right' ? -6 : 6), top + 12); ctx.restore();
+    ctx.setLineDash([]); ctx.fillStyle = css('--text-3'); ctx.font = '600 11px ' + css('--font');
+    ctx.textAlign = x > c.chartArea.right - 90 ? 'right' : 'left';
+    ctx.fillText('Team start', x + (ctx.textAlign === 'right' ? -6 : 6), top + 10); ctx.restore();
   }
 };
 const SER = () => ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'].map(css);
 const lineDS = (label, data, color, opts) => Object.assign({label, data, borderColor: color, backgroundColor: color, borderWidth: 2,
-  pointRadius: 0, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: css('--surface'), tension: .25, spanGaps: true}, opts || {});
+  pointRadius: 0, pointHoverRadius: 4, pointHoverBorderWidth: 2, pointHoverBorderColor: css('--surface'), tension: .3, spanGaps: true}, opts || {});
 const barDS = (label, data, color, opts) => Object.assign({label, data, backgroundColor: color, borderColor: css('--surface'), borderWidth: 1,
-  borderRadius: 4, borderSkipped: false, maxBarThickness: 36}, opts || {});
+  borderRadius: 4, borderSkipped: false, maxBarThickness: 34}, opts || {});
 const dashPartial = (bs, key) => ({segment: {borderDash: ctx => bs[ctx.p1DataIndex] && !bs[ctx.p1DataIndex][key] ? [5, 4] : undefined}});
 function trendOpts(bs, key, y, extra) {
-  return Object.assign({plugins: {marker: {team: teamBucket(), sel: bucketOfCur()},
-      tooltip: {callbacks: {title: c => bs[c[0].dataIndex].label + (bs[c[0].dataIndex][key] ? '' : ' · chưa đủ dữ liệu')}}},
+  return Object.assign({plugins: {marker: {team: bs.length && bs[0].start > D.meta.team_start ? -1 : bs.findIndex(b => b.end >= D.meta.team_start), sel: bs.findIndex(b => { const c = cur(), e = c.end < D.meta.today ? c.end : D.meta.today; return b.start <= e && e <= b.end; })},
+      tooltip: {callbacks: {title: c => bs[c[0].dataIndex].label + (bs[c[0].dataIndex][key] ? '' : ' · incomplete')}}},
     scales: {x: {grid: {display: false}, ticks: {maxTicksLimit: 12, autoSkip: true}}, y: Object.assign({beginAtZero: true}, y || {})}}, extra || {});
 }
+const noData = id => { const el = document.getElementById(id); if (!el) return; if (charts[id]) { charts[id].destroy(); delete charts[id]; delete chartDefs[id]; }
+  const box = el.parentElement; box.querySelector('.nodata')?.remove();
+  const d = document.createElement('div'); d.className = 'nodata muted'; d.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;font-size:13px';
+  d.textContent = 'No data for this scope yet.'; box.appendChild(d); };
+const clearNoData = id => document.getElementById(id)?.parentElement.querySelector('.nodata')?.remove();
 
-// ============================================================ bảng
+// ============================================================ tables
 function table(elId, cols, rows, opt) {
-  opt = Object.assign({pageSize: 15, search: false, filters: [], sort: null, empty: 'Không có dữ liệu.'}, opt || {});
+  opt = Object.assign({pageSize: 15, search: false, filters: [], sort: null, empty: 'No data.', autoHide: true}, opt || {});
   const root = document.getElementById(elId);
+  // Hide numeric columns that have no data at all (e.g. GA4 before it was connected)
+  if (opt.autoHide && rows.length) cols = cols.filter(c => !c.num || c.keep || rows.some(r => r[c.sortKey || c.key] != null && r[c.sortKey || c.key] !== ''));
   const st = {q: '', f: {}, sort: opt.sort ? opt.sort[0] : null, dir: opt.sort ? opt.sort[1] : -1, page: 0};
+  if (st.sort && !cols.some(c => (c.sortKey || c.key) === st.sort)) st.sort = null;
   let html = '';
   if (opt.search || opt.filters.length || opt.csv) {
     html += '<div class="tbl-tools">';
     if (opt.search) html += `<input type="search" placeholder="${opt.search}" data-q>`;
     for (const f of opt.filters) {
-      const vals = [...new Set(rows.map(r => r[f.key]).filter(v => v !== '' && v != null))].sort((a, b) => String(a).localeCompare(String(b), 'vi'));
-      html += `<select data-f="${f.key}"><option value="">${f.label}: tất cả</option>${vals.map(v => `<option>${esc(v)}</option>`).join('')}</select>`;
+      const vals = [...new Set(rows.map(r => r[f.key]).filter(v => v !== '' && v != null))].sort((a, b) => String(a).localeCompare(String(b)));
+      if (vals.length < 2) continue;
+      html += `<select data-f="${f.key}"><option value="">All ${f.label.toLowerCase()}</option>${vals.map(v => `<option>${esc(v)}</option>`).join('')}</select>`;
     }
-    if (opt.csv) html += `<button class="btn" data-csv>Tải CSV</button>`;
-    html += '<span class="muted" data-count></span></div>';
+    if (opt.csv) html += `<button class="btn" data-csv>Download CSV</button>`;
+    html += '<span class="count" data-count></span></div>';
   }
-  html += '<div class="tbl-wrap"><table><thead><tr></tr></thead><tbody></tbody></table></div><div class="pager" hidden></div>';
+  html += '<div class="tbl-wrap"><table class="t"><thead><tr></tr></thead><tbody></tbody></table></div><div class="pager" hidden></div>';
   root.innerHTML = html;
   const thead = root.querySelector('thead tr'), tbody = root.querySelector('tbody'), pager = root.querySelector('.pager');
   const filtered = () => {
@@ -506,8 +557,8 @@ function table(elId, cols, rows, opt) {
       const k = st.sort, d = st.dir;
       r = r.slice().sort((a, b) => {
         const x = a[k], y = b[k];
-        if (x == null || x === '') return 1; if (y == null || y === '') return -1;
-        return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'vi')) * d;
+        if (x == null || x === '') return (y == null || y === '') ? 0 : 1; if (y == null || y === '') return -1;
+        return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d;
       });
     }
     return r;
@@ -517,11 +568,11 @@ function table(elId, cols, rows, opt) {
     const r = filtered(), ps = opt.pageSize, pages = Math.max(1, Math.ceil(r.length / ps));
     st.page = Math.min(st.page, pages - 1);
     const slice = r.slice(st.page * ps, st.page * ps + ps);
-    tbody.innerHTML = slice.length ? slice.map(x => '<tr>' + cols.map(c => `<td class="${c.num ? 'num' : ''} ${c.cls || ''}">${c.render ? c.render(x) : (fmt[c.fmt || 'txt'])(x[c.key])}</td>`).join('') + '</tr>').join('')
+    tbody.innerHTML = slice.length ? slice.map(x => '<tr>' + cols.map(c => `<td class="${c.num ? 'num' : ''} ${c.cls || ''}">${c.render ? c.render(x) : cell(c.fmt || 'txt', x[c.key])}</td>`).join('') + '</tr>').join('')
       : `<tr><td colspan="${cols.length}" class="muted">${opt.empty}</td></tr>`;
-    const cnt = root.querySelector('[data-count]'); if (cnt) cnt.textContent = nf.format(r.length) + ' dòng';
+    const cnt = root.querySelector('[data-count]'); if (cnt) cnt.textContent = nf.format(r.length) + (r.length === 1 ? ' row' : ' rows');
     pager.hidden = pages <= 1;
-    pager.innerHTML = `<button class="btn" data-p="-1" ${st.page ? '' : 'disabled'}>‹ Trước</button> Trang ${st.page + 1}/${pages} <button class="btn" data-p="1" ${st.page < pages - 1 ? '' : 'disabled'}>Sau ›</button>`;
+    pager.innerHTML = `<button class="btn" data-p="-1" ${st.page ? '' : 'disabled'}>‹ Prev</button> Page ${st.page + 1} of ${pages} <button class="btn" data-p="1" ${st.page < pages - 1 ? '' : 'disabled'}>Next ›</button>`;
   }
   thead.onclick = e => { const th = e.target.closest('th'); if (!th) return; const k = th.dataset.k;
     if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = cols.find(c => (c.sortKey || c.key) === k).num ? -1 : 1; } draw(); };
@@ -533,23 +584,28 @@ function table(elId, cols, rows, opt) {
     const r = filtered(), ks = opt.csv;
     const line = a => a.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',');
     const blob = new Blob(['﻿' + [line(ks.map(k => k[1]))].concat(r.map(x => line(ks.map(k => x[k[0]])))).join('\n')], {type: 'text/csv'});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bai-viet.csv'; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'articles.csv'; a.click();
   };
   draw();
 }
-const kwCell = x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.kw || shortUrl(x.url))}</a>` : esc(x.kw || '');
-const stCls = s => ({'Đã duyệt': 'st-ok', 'Đã sửa': 'st-ok', 'Cần sửa': 'st-bad', 'Đợi duyệt': 'st-wait', 'Đã order': 'st-order'}[s] || '');
+const kwCell = x => {
+  const name = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.kw || shortUrl(x.url))}</a>` : esc(x.kw || '');
+  return x.dup ? `${name}<span class="sub2">Same URL as “${esc(x.dup)}” – numbers shown there</span>` : name;
+};
+const OK = ['Approved', 'Revised'], OPEN = ['Needs fixes', 'In review', 'Assigned'];
+const stCls = s => ({'Approved': 'st-ok', 'Revised': 'st-ok', 'Needs fixes': 'st-bad', 'In review': 'st-wait', 'Assigned': 'st-order'}[s] || '');
 const stPill = s => `<span class="pill ${stCls(s)}">${esc(s)}</span>`;
 const rankCell = (r, p) => {
-  if (r == null) return '<span class="muted">—</span>';
+  if (r == null) return NA;
   const d = p != null ? Math.round(p) - Math.round(r) : null;
-  return `${fmt.dec(r)}${d ? ` <span class="${d > 0 ? 'up' : 'down'}" title="so với cuối kỳ trước">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>` : ''}`;
+  return `${fmt.dec(r)}${d ? ` <span class="${d > 0 ? 'up' : 'down'}" title="vs end of previous period">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>` : ''}`;
 };
-const dCell = (c, p, better) => c == null ? '<span class="muted">—</span>' : `${fmt.int(c)} ${delta(c, p, better)}`;
-const scopePill = s => s === 'By Thanh' ? '<span class="pill st-order">By Thanh</span>' : '<span class="pill">Khác</span>';
+const dCell = (c, p, better) => c == null ? NA : `${fmt.int(c)} ${delta(c, p, better)}`;
+const stColor = s => css({'Approved': '--good', 'Revised': '--s3', 'In review': '--warn', 'Needs fixes': '--bad', 'Assigned': '--s1'}[s] || '--text-3');
+const scopePill = s => s === 'Mine' ? '<span class="pill st-order">Mine</span>' : '<span class="pill">Other</span>';
 
-// ============================================================ phạm vi
-const SCOPES = [['site', 'Toàn web fpt.vn'], ['blog', 'Blog /tin-tuc/'], ['mine', 'By Thanh']];
+// ============================================================ scope
+const SCOPES = [['site', 'Whole site'], ['blog', 'Blog /tin-tuc/'], ['mine', 'Mine']];
 let scope = LS.get('seo-scope'); if (!SCOPES.some(x => x[0] === scope)) scope = 'mine';
 const scopeName = () => SCOPES.find(x => x[0] === scope)[1];
 function initScopeSegs() {
@@ -563,8 +619,8 @@ function syncSeg() {
   document.querySelectorAll('#granSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === gran));
 }
 
-// ============================================================ số liệu dùng chung
-const A = D.articles, MINE_NOTE = 'Chỉ các bài có URL trong sheet Topic – Thanh';
+// ============================================================ shared
+const A = D.articles, MINE_NOTE = 'Articles listed in the Topic – Thanh sheet';
 function artRows(p, pp) {
   return A.map(a => {
     const m = aggArt(a, p), mp = pp ? aggArt(a, pp) : {};
@@ -577,377 +633,383 @@ function artRows(p, pp) {
 let _rows = null, _rowsKey = null;
 const rowsNow = () => { const k = gran + pkey; if (_rowsKey !== k) { _rows = artRows(cur(), prevP()); _rowsKey = k; } return _rows; };
 const topCount = (rows, key, hi) => rows.filter(r => r.published && r[key] != null && Math.round(r[key]) <= hi).length;
-const partialNote = p => p.gc ? '' : ' (chưa đủ dữ liệu)';
+const partialNote = p => p.gc ? '' : ' (incomplete)';
+const tot = (k, list) => { let t = null; for (const r of list) if (r[k] != null) t = (t || 0) + r[k]; return t; };
+const chip = (v, l, d) => `<div class="chip"><b>${v}${d ? ' ' + d : ''}</b><span class="l">${l}</span></div>`;
+const hbar = (fmtFn, x) => ({indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: Object.assign({beginAtZero: true}, x || {}), y: {grid: {display: false}}}});
+// line chart over buckets; shows "No data" overlay when every value is empty
+function trendChart(id, bs, key, label, vals, color, y, type, fmtFn) {
+  const has = vals.some(v => v != null);
+  if (!has) return noData(id);
+  clearNoData(id);
+  let i1 = vals.length - 1; while (i1 > 0 && vals[i1] == null) i1--;
+  const i0 = vals.findIndex(v => v != null), B = bs.slice(i0, i1 + 1), V = vals.slice(i0, i1 + 1);
+  if (V.length < 3 && !type) type = 'bar';
+  chart(id, () => ({type: type || 'line', data: {labels: B.map(b => b.short), datasets: [type === 'bar' ? barDS(label, V, color) : lineDS(label, V, color, dashPartial(B, key))]},
+    options: trendOpts(B, key, y), _fmt: fmtFn}));
+}
+const val = (sc, b, k) => agg(sc, b)[k];
 
-// ============================================================ từng tab
+// ============================================================ tabs
 const RENDER = {
   overview() {
     const p = cur(), pp = prevP(), rows = rowsNow();
-    const groups = [['site', 'Toàn web fpt.vn', 'Toàn bộ website, không lọc', 'var(--text-3)'],
-                    ['blog', 'Blog tin tức /tin-tuc/', 'Mọi trang có đường dẫn /tin-tuc/, kể cả bài không thuộc team', 'var(--s1)'],
-                    ['mine', 'By Thanh', MINE_NOTE, 'var(--accent)']];
-    const kc = (label, v, pv, f, better, note) => `<div class="card kpi"><div class="label" ${GLOSS[label] ? `title="${esc(GLOSS[label])}"` : ''}>${label}</div><div class="value">${fmt[f](v)}</div>${delta(v, pv, better)} <span class="note">trước: ${fmt[f](pv)}</span>${note ? `<div class="note">${note}</div>` : ''}</div>`;
-    const gNote = p.gc ? '' : 'GSC chưa đủ dữ liệu', aNote = p.ac ? '' : 'GA4: kỳ đang chạy';
-    document.getElementById('kpis').innerHTML = groups.map(([sc, title, desc, color]) => {
-      const m = agg(sc, p), o = pp ? agg(sc, pp) : {};
-      let cards = [kc('Click', m.c, o.c, 'int', 'up', gNote), kc('Hiển thị', m.i, o.i, 'int', 'up', gNote), kc('CTR', m.ctr, o.ctr, 'pct', 'up', gNote),
-                   kc('Vị trí TB', m.pos, o.pos, 'dec', 'down', gNote), kc('Phiên', m.s, o.s, 'int', 'up', aNote), kc('Chuyển đổi', m.conv, o.conv, 'int', 'up', aNote)];
-      if (sc === 'mine') {
-        const pub = A.filter(a => inP(a.pub, p)).length, pubp = pp ? A.filter(a => inP(a.pub, pp)).length : null;
-        cards = cards.concat([kc('Bài xuất bản', pub, pubp, 'int', 'up'),
-          kc('KW Top 3', topCount(rows, 'rank', 3), pp ? topCount(rows, 'rankp', 3) : null, 'int', 'up'),
-          kc('KW Top 10', topCount(rows, 'rank', 10), pp ? topCount(rows, 'rankp', 10) : null, 'int', 'up')]);
-      }
-      return `<div class="kgroup"><h3><span class="dot" style="background:${color}"></span>${title}</h3><p class="desc">${desc}</p><div class="grid kpis">${cards.join('')}</div></div>`;
-    }).join('');
-    const mi = agg('mine', p), bl = agg('blog', p), si = agg('site', p);
-    const share = (a, b) => a != null && b ? a / b : null;
-    document.getElementById('shareChips').innerHTML = [
-      [share(mi.c, bl.c), 'click của blog đến từ bài By Thanh'], [share(bl.c, si.c), 'click toàn web đến từ blog'],
-      [share(mi.s, bl.s), 'phiên của blog đến từ bài By Thanh'], [share(mi.c, si.c), 'click toàn web đến từ bài By Thanh'],
-    ].filter(x => x[0] != null).map(([v, l]) => `<div class="chip"><b>${fmt.pct(v)}</b><span>${l}</span></div>`).join('');
+    const groups = [['site', 'Whole site', 'fpt.vn, all pages', 'var(--text-3)'],
+                    ['blog', 'Blog', 'All /tin-tuc/ pages', 'var(--s1)'],
+                    ['mine', 'Mine', MINE_NOTE, 'var(--accent)']];
+    const metrics = [['c', 'Clicks', 'compact', 'up'], ['i', 'Impressions', 'compact', 'up'], ['ctr', 'CTR', 'pct', 'up'],
+                     ['pos', 'Avg. position', 'dec', 'down'], ['s', 'Sessions', 'compact', 'up'], ['conv', 'Key events', 'compact', 'up']];
+    const now = Object.fromEntries(groups.map(g => [g[0], agg(g[0], p)])), prev = Object.fromEntries(groups.map(g => [g[0], pp ? agg(g[0], pp) : {}]));
+    const shown = metrics.filter(m => groups.some(g => now[g[0]][m[0]] != null));
+    const F = {compact: v => v == null ? NA : compact(v), pct: v => cell('pct', v), dec: v => cell('dec', v)};
+    document.getElementById('scorecard').innerHTML = `<thead><tr><th></th>${shown.map(m => `<th title="${esc(GLOSS[m[1]] || '')}">${m[1]}</th>`).join('')}</tr></thead><tbody>` +
+      groups.map(([sc, name, desc, color]) => `<tr class="${sc === 'mine' ? 'mine' : ''}"><td><div class="scope"><span class="dot" style="background:${color}"></span><div>${name}<small>${esc(desc)}</small></div></div></td>` +
+        shown.map(([k, , f, better]) => `<td title="${now[sc][k] == null ? '' : esc(fmt[f === 'compact' ? 'int' : f](now[sc][k]))}"><span class="v">${F[f](now[sc][k])}</span>${now[sc][k] == null ? '' : delta(now[sc][k], prev[sc][k], better)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+    const notes = [];
+    if (pp) notes.push('Change vs ' + pp.label + '.');
+    if (!p.gc) notes.push('Search Console data for this period is still incomplete (2–3 day delay).');
+    if (!p.ac) notes.push('GA4 period still running.');
+    if (shown.length < metrics.length) notes.push('GA4 columns are hidden when there is no GA4 data for this period.');
+    document.getElementById('scoreDesc').textContent = notes.join(' ');
 
-    // điểm nổi bật
-    const hl = [];
-    const mo = pp ? agg('mine', pp) : null;
-    if (mo && mi.c != null && mo.c) hl.push({tone: mi.c >= mo.c ? 'good' : 'bad', text: `Click By Thanh ${dtext(mi.c, mo.c)} so với ${pp.label} (${fmt.int(mi.c)} so với ${fmt.int(mo.c)})${partialNote(p)}.`});
-    const newTop = rows.filter(r => r.rank != null && Math.round(r.rank) <= 3 && (r.rankp == null || Math.round(r.rankp) > 3));
-    if (newTop.length) hl.push({tone: 'good', text: `${newTop.length} từ khóa mới vào Top 3, ví dụ ${newTop.slice(0, 3).map(r => '“' + r.kw + '”').join(', ')}.`});
+    const mi = now.mine, bl = now.blog, si = now.site, share = (a, b) => a != null && b ? a / b : null;
+    const pub = A.filter(a => !a.dup && inP(a.pub, p)).length, pubp = pp ? A.filter(a => !a.dup && inP(a.pub, pp)).length : null;
+    const t3 = topCount(rows, 'rank', 3), t10 = topCount(rows, 'rank', 10);
+    const kpi = (label, v, d, note, cls) => `<div class="kpi ${cls || ''}"><div class="label" ${GLOSS[label] ? `title="${esc(GLOSS[label])}"` : ''}>${label}</div><div class="value">${v}</div><div class="foot">${d || ''}${note ? `<span>${note}</span>` : ''}</div></div>`;
+    document.getElementById('mineKpis').innerHTML = [
+      kpi('Mine: published', fmt.int(pub), pp ? delta(pub, pubp) : '', pp ? 'prev. ' + fmt.int(pubp) : ''),
+      kpi('Mine: Top 3', fmt.int(t3), pp ? delta(t3, topCount(rows, 'rankp', 3)) : '', 'articles'),
+      kpi('Mine: Top 10', fmt.int(t10), pp ? delta(t10, topCount(rows, 'rankp', 10)) : '', 'articles'),
+      kpi('Mine share of blog clicks', cell('pct', share(mi.c, bl.c)), '', pp && share(prev.mine.c, prev.blog.c) != null ? 'prev. ' + fmt.pct(share(prev.mine.c, prev.blog.c)) : '', 'accent'),
+      kpi('Mine share of site clicks', cell('pct', share(mi.c, si.c)), '', pp && share(prev.mine.c, prev.site.c) != null ? 'prev. ' + fmt.pct(share(prev.mine.c, prev.site.c)) : '', 'accent'),
+    ].join('');
+
+    const hl = [], mo = prev.mine;
+    if (mi.c != null && mo.c) hl.push({tone: mi.c >= mo.c ? 'good' : 'bad', text: `Mine clicks ${dtext(mi.c, mo.c)} vs ${pp.label} (${fmt.int(mi.c)} vs ${fmt.int(mo.c)})${partialNote(p)}.`});
+    const newTop = rows.filter(r => r.published && r.rank != null && Math.round(r.rank) <= 3 && (r.rankp == null || Math.round(r.rankp) > 3));
+    if (pp && newTop.length) hl.push({tone: 'good', text: `${newTop.length} article${newTop.length > 1 ? 's' : ''} moved into the Top 3, e.g. ${newTop.slice(0, 3).map(r => '“' + r.kw + '”').join(', ')}.`});
     const best = rows.filter(r => r.c != null && r.cp != null).sort((a, b) => (b.c - b.cp) - (a.c - a.cp))[0];
-    if (best && best.c - best.cp > 0) hl.push({tone: 'good', text: `Bài tăng click nhiều nhất: “${best.kw}” (+${fmt.int(best.c - best.cp)} click).`});
+    if (best && best.c - best.cp > 0) hl.push({tone: 'good', text: `Biggest click gain: “${best.kw}” (+${fmt.int(best.c - best.cp)} clicks).`});
     const lost = rows.filter(r => r.rankp != null && Math.round(r.rankp) <= 3 && (r.rank == null || Math.round(r.rank) > 3));
-    if (lost.length) hl.push({tone: 'bad', text: `${lost.length} từ khóa rơi khỏi Top 3, ví dụ ${lost.slice(0, 2).map(r => '“' + r.kw + '”').join(', ')}.`});
-    const today = D.meta.today, overdue = A.filter(a => ['Cần sửa', 'Đợi duyệt', 'Đã order'].includes(a.status) && a.deadline && a.deadline < today);
-    if (overdue.length) hl.push({tone: 'bad', text: `${overdue.length} bài tồn đã quá deadline (xem tab Tiến độ).`});
-    document.getElementById('highlights').innerHTML = hl.slice(0, 3).map(h =>
-      `<li class="${h.tone}"><span class="ic">${h.tone === 'good' ? '▲' : h.tone === 'bad' ? '!' : '★'}</span><span>${esc(h.text)}</span></li>`).join('') || '<li class="muted">Chưa đủ dữ liệu.</li>';
-    document.getElementById('sum-overview').innerHTML = `<b>${esc(p.label)}</b>: By Thanh có <b>${fmt.int(mi.c)}</b> click Google và <b>${fmt.int(mi.s)}</b> phiên, chiếm <b>${fmt.pct(share(mi.c, bl.c))}</b> click của blog. ${pp ? 'So sánh với ' + esc(pp.label) + '.' : ''}`;
+    if (pp && lost.length) hl.push({tone: 'bad', text: `${lost.length} article${lost.length > 1 ? 's' : ''} dropped out of the Top 3, e.g. ${lost.slice(0, 2).map(r => '“' + r.kw + '”').join(', ')}.`});
+    const today = D.meta.today, overdue = A.filter(a => OPEN.includes(a.status) && a.deadline && a.deadline < today);
+    if (overdue.length) hl.push({tone: 'bad', text: `${overdue.length} open article${overdue.length > 1 ? 's are' : ' is'} past the deadline (see Progress).`});
+    document.getElementById('highlights').innerHTML = hl.slice(0, 4).map(h =>
+      `<li class="${h.tone}"><span class="ic">${h.tone === 'good' ? '▲' : '!'}</span><span>${esc(h.text)}</span></li>`).join('') || '<li class="muted">Not enough data for this period.</li>';
+    document.getElementById('sum-overview').innerHTML = `<b>${esc(p.label)}</b>: Mine articles got <b>${cell('int', mi.c)}</b> Google clicks${mi.s != null ? ` and <b>${fmt.int(mi.s)}</b> sessions` : ''}, which is <b>${cell('pct', share(mi.c, bl.c))}</b> of all blog clicks.${mo.c ? ` Clicks are ${dtext(mi.c, mo.c)} vs ${esc(pp.label)}.` : ''}`;
 
-    const bs = buckets(), rkFrom = D.meta.rank_from;
-    const bsR = bs.filter(b => b.end >= rkFrom);
+    const bs = buckets(), bsR = bs.filter(b => b.end >= D.meta.rank_from);
+    const topN = (b, n) => A.filter(a => isPub(a, b.end) && (v => v != null && Math.round(v) <= n)(rankAt(a.r, b))).length;
     chart('c-topline', () => ({type: 'line', data: {labels: bsR.map(b => b.short), datasets: [
-      lineDS('Top 3', bsR.map(b => A.filter(a => isPub(a, b.end) && (v => v != null && Math.round(v) <= 3)(rankAt(a.r, b))).length), css('--accent'), {pointRadius: 3}),
-      lineDS('Top 10', bsR.map(b => A.filter(a => isPub(a, b.end) && (v => v != null && Math.round(v) <= 10)(rankAt(a.r, b))).length), css('--s1'), {pointRadius: 3}),
-    ]}, options: {plugins: {tooltip: {callbacks: {title: c => bsR[c[0].dataIndex].label}}}, scales: {x: {grid: {display: false}}, y: {beginAtZero: true, ticks: {precision: 0}}}}}));
+      lineDS('Top 3', bsR.map(b => topN(b, 10) ? topN(b, 3) : null), css('--accent'), {pointRadius: 3}), lineDS('Top 10', bsR.map(b => topN(b, 10) || null), css('--s1'), {pointRadius: 3})]},
+      options: {plugins: {tooltip: {callbacks: {title: c => bsR[c[0].dataIndex].label}}}, scales: {x: {grid: {display: false}}, y: {beginAtZero: true, ticks: {precision: 0}}}}}));
+    const bsC = trimLead(bs, b => agg('blog', b).c != null);
     chart('c-ov-clicks', () => {
-      const mc = bs.map(b => agg('mine', b).c || 0), bc = bs.map(b => agg('blog', b).c);
-      return {type: 'line', data: {labels: bs.map(b => b.short), datasets: [
-        lineDS('By Thanh', mc, css('--accent'), Object.assign({fill: 'origin', backgroundColor: css('--accent') + '55'}, dashPartial(bs, 'gc'))),
-        lineDS('Phần còn lại của blog', bc.map((v, i) => v == null ? null : v - mc[i]), css('--s1'), Object.assign({fill: '-1', backgroundColor: css('--s1') + '33'}, dashPartial(bs, 'gc')))]},
-        options: trendOpts(bs, 'gc', {stacked: true})};
+      const mc = bsC.map(b => agg('mine', b).c || 0), bc = bsC.map(b => agg('blog', b).c);
+      return {type: 'line', data: {labels: bsC.map(b => b.short), datasets: [
+        lineDS('Mine', mc, css('--accent'), Object.assign({fill: 'origin', backgroundColor: css('--accent') + '55'}, dashPartial(bsC, 'gc'))),
+        lineDS('Rest of blog', bc.map((v, i) => v == null ? null : v - mc[i]), css('--s1'), Object.assign({fill: '-1', backgroundColor: css('--s1') + '33'}, dashPartial(bsC, 'gc')))]},
+        options: trendOpts(bsC, 'gc', {stacked: true})};
     });
   },
 
   gsc() {
     const p = cur(), pp = prevP(), m = agg(scope, p), o = pp ? agg(scope, pp) : {};
-    document.getElementById('sum-gsc').innerHTML = `<b>${esc(scopeName())} · ${esc(p.label)}</b>: ${fmt.int(m.c)} click (${dtext(m.c, o.c) || '—'}), ${fmt.int(m.i)} hiển thị, CTR ${fmt.pct(m.ctr)}, vị trí TB ${fmt.dec(m.pos)}${partialNote(p)}. Nguồn: ${esc(D.meta.gsc_source)}.`;
-    document.getElementById('gscDesc').textContent = 'Nét đứt = kỳ chưa đủ dữ liệu (GSC trễ 2–3 ngày). Dải màu = kỳ đang chọn.';
-    const bs = buckets(), S = D.series[scope];
-    const val = (b, k) => { const a = agg(scope, b); return a ? a[k] : null; };
-    chart('c-gsc-c', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Click · ' + scopeName(), bs.map(b => val(b, 'c')), css('--accent'), dashPartial(bs, 'gc'))]}, options: trendOpts(bs, 'gc')}));
-    chart('c-gsc-i', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Hiển thị · ' + scopeName(), bs.map(b => val(b, 'i')), css('--s1'), dashPartial(bs, 'gc'))]}, options: trendOpts(bs, 'gc')}));
-    chart('c-gsc-ctr', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('CTR · ' + scopeName(), bs.map(b => val(b, 'ctr')), css('--s3'), dashPartial(bs, 'gc'))]}, options: trendOpts(bs, 'gc', {ticks: {callback: v => fmt.pct(v)}}), _fmt: fmt.pct}));
-    chart('c-gsc-pos', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Vị trí TB · ' + scopeName(), bs.map(b => val(b, 'pos')), css('--s7'), dashPartial(bs, 'gc'))]}, options: trendOpts(bs, 'gc', {reverse: true, beginAtZero: false}), _fmt: fmt.dec}));
+    document.getElementById('sum-gsc').innerHTML = m.c == null ? `<b>${esc(scopeName())} · ${esc(p.label)}</b>: no Search Console data for this period yet.` :
+      `<b>${esc(scopeName())} · ${esc(p.label)}</b>: ${fmt.int(m.c)} clicks${o.c ? ` (${dtext(m.c, o.c)})` : ''}, ${fmt.int(m.i)} impressions, CTR ${cell('pct', m.ctr)}, avg. position ${cell('dec', m.pos)}${partialNote(p)}.`;
+    const bs = buckets(), n = scopeName();
+    trendChart('c-gsc-c', bs, 'gc', 'Clicks · ' + n, bs.map(b => val(scope, b, 'c')), css('--accent'));
+    trendChart('c-gsc-i', bs, 'gc', 'Impressions · ' + n, bs.map(b => val(scope, b, 'i')), css('--s1'));
+    trendChart('c-gsc-ctr', bs, 'gc', 'CTR · ' + n, bs.map(b => val(scope, b, 'ctr')), css('--s3'), {ticks: {callback: v => fmt.pct(v)}}, null, fmt.pct);
+    trendChart('c-gsc-pos', bs, 'gc', 'Avg. position · ' + n, bs.map(b => val(scope, b, 'pos')), css('--s7'), {reverse: true, beginAtZero: false, ticks: {callback: v => fmt.dec(v)}}, null, fmt.dec);
     const li = D.low_info, lw = D.meta.low_window;
-    document.getElementById('lowCtrDesc').textContent = `Cố định 4 tuần GSC gần nhất đủ dữ liệu${lw ? ' (' + fmt.date(lw[0]) + ' – ' + fmt.date(lw[1]) + ')' : ''}. Hiển thị ≥ ${fmt.int(li.min_impr)} và CTR thấp hơn 60% CTR trung vị của blog (${fmt.pct(li.median_ctr)}). Nên viết lại title/meta description.`;
+    document.getElementById('lowCtrDesc').textContent = `Last 4 complete weeks${lw ? ' (' + fmt.date(lw[0]) + ' – ' + fmt.date(lw[1]) + ')' : ''}. At least ${fmt.int(li.min_impr)} impressions and CTR below 60% of the blog median (${fmt.pct(li.median_ctr)}). Rewrite the title and meta description first.`;
     table('t-lowctr', [
-      {key: 'kw', label: 'Bài / từ khóa', cls: 'kw', render: x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.kw || shortUrl(x.url))}</a>`},
-      {key: 'nhom', label: 'Nhóm'}, {key: 'impr', label: 'Hiển thị', num: true, fmt: 'int'}, {key: 'clicks', label: 'Click', num: true, fmt: 'int'},
-      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Vị trí TB', num: true, fmt: 'dec'},
-      {key: 'scope', label: 'Phạm vi', render: x => scopePill(x.scope)},
-    ], D.low_ctr, {pageSize: 10, sort: ['impr', -1], filters: [{key: 'scope', label: 'Phạm vi'}], empty: 'Không có bài nào thỏa điều kiện.'});
+      {key: 'kw', label: 'Article', cls: 'kw', render: x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.kw || shortUrl(x.url))}</a>`},
+      {key: 'nhom', label: 'Group'}, {key: 'impr', label: 'Impressions', num: true, fmt: 'int'}, {key: 'clicks', label: 'Clicks', num: true, fmt: 'int'},
+      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Avg. position', num: true, fmt: 'dec'},
+      {key: 'scope', label: 'Scope', render: x => scopePill(x.scope)},
+    ], D.low_ctr, {pageSize: 10, sort: ['impr', -1], filters: [{key: 'scope', label: 'Scopes'}], empty: 'No articles match these rules.'});
     const r = D.meta.recent_range || [];
-    document.getElementById('newQDesc').textContent = `Truy vấn có hiển thị trong 28 ngày gần nhất (${r.map(fmt.date).join(' – ')}) nhưng không xuất hiện trong 62 ngày trước đó. Gợi ý ý tưởng bài mới hoặc bổ sung nội dung.`;
+    document.getElementById('newQCard').hidden = !(D.new_queries || []).length;
+    document.getElementById('newQDesc').textContent = `Queries with impressions in the last 28 days (${r.map(fmt.date).join(' – ')}) that did not appear in the 62 days before. Ideas for new articles or sections.`;
     table('t-newq', [
-      {key: 'query', label: 'Truy vấn', cls: 'kw'}, {key: 'impr', label: 'Hiển thị', num: true, fmt: 'int'},
-      {key: 'clicks', label: 'Click', num: true, fmt: 'int'}, {key: 'pos', label: 'Vị trí TB', num: true, fmt: 'dec'},
-      {key: 'page', label: 'Trang', render: x => x.page ? `<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(shortUrl(x.page))}</a>` : '—'},
-      {key: 'scope', label: 'Phạm vi', render: x => scopePill(x.scope)},
-    ], D.new_queries, {pageSize: 10, search: 'Tìm truy vấn…', searchKeys: ['query', 'page'], filters: [{key: 'scope', label: 'Phạm vi'}], sort: ['impr', -1]});
+      {key: 'query', label: 'Query', cls: 'kw'}, {key: 'impr', label: 'Impressions', num: true, fmt: 'int'},
+      {key: 'clicks', label: 'Clicks', num: true, fmt: 'int'}, {key: 'pos', label: 'Avg. position', num: true, fmt: 'dec'},
+      {key: 'page', label: 'Page', render: x => x.page ? `<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(shortUrl(x.page))}</a>` : NA},
+      {key: 'scope', label: 'Scope', render: x => scopePill(x.scope)},
+    ], D.new_queries || [], {pageSize: 10, search: 'Search queries…', searchKeys: ['query', 'page'], filters: [{key: 'scope', label: 'Scopes'}], sort: ['impr', -1]});
   },
 
   ga4() {
     const p = cur(), pp = prevP(), m = agg(scope, p), o = pp ? agg(scope, pp) : {};
-    document.getElementById('sum-ga4').innerHTML = `<b>${esc(scopeName())} · ${esc(p.label)}</b>: ${fmt.int(m.s)} phiên (${dtext(m.s, o.s) || '—'}), ${fmt.int(m.conv)} chuyển đổi, tỷ lệ ${fmt.pct(m.rate)}, tương tác TB ${fmt.sec(m.eng)}/phiên${p.ac ? '' : ' (kỳ đang chạy)'}.`;
-    const bs = buckets(), val = (b, k) => { const a = agg(scope, b); return a ? a[k] : null; };
-    chart('c-ga-s', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Phiên · ' + scopeName(), bs.map(b => val(b, 's')), css('--accent'), dashPartial(bs, 'ac'))]}, options: trendOpts(bs, 'ac')}));
-    chart('c-ga-eng', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Giây/phiên · ' + scopeName(), bs.map(b => val(b, 'eng')), css('--s3'), dashPartial(bs, 'ac'))]}, options: trendOpts(bs, 'ac'), _fmt: fmt.sec}));
-    chart('c-ga-conv', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets: [barDS('Chuyển đổi · ' + scopeName(), bs.map(b => val(b, 'conv')), css('--s1'))]}, options: trendOpts(bs, 'ac')}));
-    chart('c-ga-rate', () => ({type: 'line', data: {labels: bs.map(b => b.short), datasets: [lineDS('Tỷ lệ · ' + scopeName(), bs.map(b => val(b, 'rate')), css('--s7'), dashPartial(bs, 'ac'))]}, options: trendOpts(bs, 'ac', {ticks: {callback: v => fmt.pct(v)}}), _fmt: fmt.pct}));
+    document.getElementById('sum-ga4').innerHTML = m.s == null ? `<b>${esc(scopeName())} · ${esc(p.label)}</b>: no GA4 data for this period. GA4 is available from 3 Nov 2026.` :
+      `<b>${esc(scopeName())} · ${esc(p.label)}</b>: ${fmt.int(m.s)} sessions${o.s ? ` (${dtext(m.s, o.s)})` : ''}, ${cell('int', m.conv)} key events (${cell('dec', m.rate)} per session), avg. engagement ${cell('sec', m.eng)} per session${p.ac ? '' : ' (period still running)'}.`;
+    const bs = buckets(), n = scopeName();
+    trendChart('c-ga-s', bs, 'ac', 'Sessions · ' + n, bs.map(b => val(scope, b, 's')), css('--accent'));
+    trendChart('c-ga-eng', bs, 'ac', 'Engagement / session · ' + n, bs.map(b => val(scope, b, 'eng')), css('--s3'), {ticks: {callback: v => fmt.sec(v)}}, null, fmt.sec);
+    trendChart('c-ga-conv', bs, 'ac', 'Key events · ' + n, bs.map(b => val(scope, b, 'conv')), css('--s1'), null, 'bar');
+    trendChart('c-ga-rate', bs, 'ac', 'Key events / session · ' + n, bs.map(b => val(scope, b, 'rate')), css('--s7'), {ticks: {callback: v => fmt.dec(v)}}, null, fmt.dec);
     const rows = rowsNow().filter(r => r.conv).map(r => Object.assign({}, r, {rate: r.s ? r.conv / r.s : null}));
     table('t-topconv', [
-      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'},
-      {key: 's', label: 'Phiên', num: true, render: x => dCell(x.s, x.sp)}, {key: 'conv', label: 'Chuyển đổi', num: true, render: x => dCell(x.conv, x.convp)},
-      {key: 'rate', label: 'Tỷ lệ', num: true, fmt: 'pct'}, {key: 'eng', label: 'Tương tác/phiên', num: true, fmt: 'sec'},
-    ], rows, {pageSize: 10, sort: ['conv', -1], empty: 'Chưa có chuyển đổi trong kỳ này.'});
+      {key: 'kw', label: 'Article', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Group'}, {key: 'intent', label: 'Article type'},
+      {key: 's', label: 'Sessions', num: true, render: x => dCell(x.s, x.sp)}, {key: 'conv', label: 'Key events', num: true, render: x => dCell(x.conv, x.convp)},
+      {key: 'rate', label: 'Key events / session', num: true, fmt: 'dec'}, {key: 'eng', label: 'Engagement / session', num: true, fmt: 'sec'},
+    ], rows, {pageSize: 10, sort: ['conv', -1], empty: 'No key events for Mine articles in this period.'});
   },
 
   ranking() {
-    const p = cur(), pp = prevP(), rows = rowsNow().filter(r => r.url);
-    const buck = v => v == null ? 'Chưa có hạng' : (v = Math.round(v)) <= 3 ? 'Top 1–3' : v <= 10 ? 'Top 4–10' : v <= 20 ? 'Top 11–20' : v <= 50 ? 'Top 21–50' : 'Ngoài 50';
-    const names = ['Top 1–3', 'Top 4–10', 'Top 11–20', 'Top 21–50', 'Ngoài 50', 'Chưa có hạng'];
-    const pubNow = rows.filter(r => r.published);
-    const cnt = (key, n) => pubNow.filter(r => buck(r[key]) === n).length;
-    document.getElementById('rankChips').innerHTML = names.map(n => `<div class="chip"><b>${fmt.int(cnt('rank', n))}${pp ? `<span class="d">${delta(cnt('rank', n), cnt('rankp', n), n === 'Chưa có hạng' || n === 'Ngoài 50' ? 'down' : 'up')}</span>` : ''}</b><span>${n}</span></div>`).join('');
-    document.getElementById('sum-ranking').innerHTML = D.meta.art_monthly_only ? `Hạng tự động từ ${esc(D.meta.gsc_source)}: <b>vị trí trung bình của cả bài viết</b> trên Google trong <b>${esc(p.label)}</b> (tính trên mọi từ khóa bài đang hiện). Đây là số theo tháng, nên khi chọn Tuần sẽ hiện hạng của tháng chứa tuần đó.` : `Hạng tự động từ ${esc(D.meta.gsc_source)}: vị trí trung bình của <b>đúng từ khóa chính</b> trong tuần cuối của <b>${esc(p.label)}</b>${D.meta.has_rt ? ', kèm hạng Ahrefs Rank Tracker nếu từ khóa đang được theo dõi' : ''}. Có thể lệch vài bậc so với check tay.`;
-    const bs = buckets().filter(b => b.end >= D.meta.rank_from), ramp = ['--r1','--r2','--r3','--r4','--r5','--r0'].map(css);
+    const p = cur(), pp = prevP(), rows = rowsNow().filter(r => r.url && !r.dup);
+    const names = ['Top 1–3', 'Top 4–10', 'Top 11–20', 'Top 21–50', 'Below 50', 'Not ranked'];
+    const buck = v => v == null ? names[5] : (v = Math.round(v)) <= 3 ? names[0] : v <= 10 ? names[1] : v <= 20 ? names[2] : v <= 50 ? names[3] : names[4];
+    const pubNow = rows.filter(r => r.published), cnt = (key, n) => pubNow.filter(r => buck(r[key]) === n).length;
+    document.getElementById('rankChips').innerHTML = names.map((n, i) => chip(fmt.int(cnt('rank', n)), n, pp ? delta(cnt('rank', n), cnt('rankp', n), i >= 4 ? 'down' : 'up') : '')).join('');
+    document.getElementById('sum-ranking').innerHTML = D.meta.art_monthly_only
+      ? `Rankings are automatic: each article's <b>average Google position</b> across all its queries in <b>${esc(p.label)}</b>. The source is monthly, so a week shows the ranking of its month.`
+      : `Rankings are automatic: average Google position of the main keyword in the last week of <b>${esc(p.label)}</b>. May differ by a few places from a manual check.`;
+    const bs = buckets().filter(b => b.end >= D.meta.rank_from && A.some(a => rankAt(a.r, b) != null)), ramp = ['--r1','--r2','--r3','--r4','--r5','--r0'].map(css);
     chart('c-rankdist', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets: names.map((n, i) => barDS(n,
       bs.map(b => A.filter(a => isPub(a, b.end) && buck(rankAt(a.r, b)) === n).length), ramp[i], {stack: 's'}))},
       options: {plugins: {tooltip: {callbacks: {title: c => bs[c[0].dataIndex].label}}}, scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
-    document.getElementById('moverDesc').textContent = pp ? `Cuối ${p.label} so với cuối ${pp.label}.` : '';
-    const mv = rows.filter(r => r.rank != null || r.rankp != null).map(r => Object.assign({}, r, {d: Math.round(r.rankp ?? 101) - Math.round(r.rank ?? 101)}));
+    document.getElementById('moverDesc').textContent = pp ? `End of ${p.label} vs end of ${pp.label}. Only articles ranked in both periods.` : '';
+    const mv = rows.filter(r => r.rank != null && r.rankp != null).map(r => Object.assign({}, r, {d: Math.round(r.rankp ?? 101) - Math.round(r.rank ?? 101)}));
     const mcols = [
-      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'},
-      {key: 'rankp', label: 'Trước', num: true, render: x => x.rankp != null ? fmt.dec(x.rankp) : '<span class="muted">—</span>'},
-      {key: 'rank', label: 'Nay', num: true, render: x => x.rank != null ? fmt.dec(x.rank) : '<span class="muted">—</span>'},
-      {key: 'd', label: 'Thay đổi', num: true, render: x => `<span class="${x.d > 0 ? 'up' : 'down'}">${x.d > 0 ? '▲' : '▼'} ${Math.abs(x.d)}</span>`},
+      {key: 'kw', label: 'Article', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Group'},
+      {key: 'rankp', label: 'Before', num: true, fmt: 'dec', keep: true}, {key: 'rank', label: 'Now', num: true, fmt: 'dec', keep: true},
+      {key: 'd', label: 'Change', num: true, render: x => `<span class="${x.d > 0 ? 'up' : 'down'}">${x.d > 0 ? '▲' : '▼'} ${Math.abs(x.d)}</span>`},
     ];
-    table('t-up', mcols, mv.filter(r => r.d > 0), {pageSize: 10, sort: ['d', -1]});
-    table('t-down', mcols, mv.filter(r => r.d < 0), {pageSize: 10, sort: ['d', 1]});
-    const rtCol = D.meta.has_rt ? [{key: 'rt', label: 'Ahrefs RT', num: true, title: 'Hạng thật trên Google theo Ahrefs Rank Tracker (nếu từ khóa đang được theo dõi)', fmt: 'int'}] : [];
+    table('t-up', mcols, mv.filter(r => r.d > 0), {pageSize: 10, sort: ['d', -1], empty: 'No articles moved up.'});
+    table('t-down', mcols, mv.filter(r => r.d < 0), {pageSize: 10, sort: ['d', 1], empty: 'No articles moved down.'});
     table('t-near', [
-      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'},
-      {key: 'rank', label: 'Hạng GSC', num: true, render: x => rankCell(x.rank, x.rankp)}, ...rtCol,
-      {key: 'sv', label: 'SV', num: true, fmt: 'int', title: 'Search volume trong sheet'},
-      {key: 'i', label: 'Hiển thị', num: true, fmt: 'int'}, {key: 'c', label: 'Click', num: true, fmt: 'int'},
-    ], rows.filter(r => r.rank != null && Math.round(r.rank) >= 4 && Math.round(r.rank) <= 10), {pageSize: 15, sort: ['rank', 1], filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'}]});
+      {key: 'kw', label: 'Article', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Group'}, {key: 'pic', label: 'Writer'},
+      {key: 'rank', label: 'Position', num: true, render: x => rankCell(x.rank, x.rankp)},
+      {key: 'sv', label: 'Search volume', num: true, fmt: 'int', title: 'Monthly search volume from the sheet'},
+      {key: 'i', label: 'Impressions', num: true, fmt: 'int'}, {key: 'c', label: 'Clicks', num: true, fmt: 'int'},
+    ], rows.filter(r => r.published && r.rank != null && Math.round(r.rank) >= 4 && Math.round(r.rank) <= 10), {pageSize: 15, sort: ['rank', 1], filters: [{key: 'nhom', label: 'Groups'}, {key: 'pic', label: 'Writers'}], empty: 'No articles in positions 4–10.'});
+    const can = rows.filter(r => r.ru);
+    document.getElementById('cannibalCard').hidden = !can.length;
     table('t-cannibal', [
-      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'},
-      {key: 'rank', label: 'Hạng', num: true, fmt: 'dec'},
-      {key: 'ru', label: 'URL đang xếp hạng', render: x => `<a href="https://fpt.vn${esc(x.ru)}" target="_blank" rel="noopener">${esc(x.ru)}</a>`},
-    ], rows.filter(r => r.ru), {pageSize: 10, sort: ['rank', 1], empty: 'Không có — mọi từ khóa đều đang xếp hạng bằng đúng bài viết.'});
+      {key: 'kw', label: 'Keyword', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Group'}, {key: 'rank', label: 'Position', num: true, fmt: 'dec'},
+      {key: 'ru', label: 'URL Google ranks instead', render: x => `<a href="https://fpt.vn${esc(x.ru)}" target="_blank" rel="noopener">${esc(x.ru)}</a>`},
+    ], can, {pageSize: 10, sort: ['rank', 1]});
   },
 
   internet() {
-    const p = cur(), pp = prevP(), G = D.meta.internet_groups;
-    const rows = rowsNow().filter(r => G.includes(r.nhom));
+    const p = cur(), pp = prevP(), G = D.meta.internet_groups.map(g => ({'Internet': 'Internet'}[g] || g));
+    const rows = rowsNow().filter(r => G.includes(r.nhom) || r.nhom === 'Internet');
     const pub = rows.filter(r => r.published);
-    const tot = (k, list) => list.reduce((s, r) => s + (r[k] || 0), 0);
     const ctrOf = l => tot('i', l) ? tot('c', l) / tot('i', l) : null;
     document.getElementById('netChips').innerHTML = [
-      [fmt.int(pub.length), 'bài đã xuất bản', ''], [fmt.int(rows.filter(r => inP(r.pub, p)).length), 'bài mới trong kỳ', ''],
-      [fmt.int(tot('c', pub)), 'click', delta(tot('c', pub), tot('cp', pub))], [fmt.pct(ctrOf(pub)), 'CTR', ''],
-      [fmt.int(tot('s', pub)), 'phiên', delta(tot('s', pub), tot('sp', pub))], [fmt.int(tot('conv', pub)), 'chuyển đổi', delta(tot('conv', pub), tot('convp', pub))],
-      [fmt.int(topCount(pub, 'rank', 3)), 'KW Top 3', pp ? delta(topCount(pub, 'rank', 3), topCount(pub, 'rankp', 3)) : ''],
-      [fmt.int(tot('khtn', pub)), 'KHTN (sheet Leads)', ''],
-    ].map(([v, l, d]) => `<div class="chip"><b>${v}<span class="d">${d}</span></b><span>${l}</span></div>`).join('');
+      chip(fmt.int(pub.length), 'Published articles'), chip(fmt.int(rows.filter(r => !r.dup && inP(r.pub, p)).length), 'New this period'),
+      chip(cell('int', tot('c', pub)), 'Clicks', delta(tot('c', pub), tot('cp', pub))), chip(cell('pct', ctrOf(pub)), 'CTR'),
+      chip(cell('int', tot('s', pub)), 'Sessions', delta(tot('s', pub), tot('sp', pub))), chip(cell('int', tot('conv', pub)), 'Key events', delta(tot('conv', pub), tot('convp', pub))),
+      chip(fmt.int(topCount(pub, 'rank', 3)), 'In Top 3', pp ? delta(topCount(pub, 'rank', 3), topCount(pub, 'rankp', 3)) : ''),
+      chip(cell('int', tot('khtn', pub)), 'Leads (sheet)'),
+    ].join('');
     const byI = D.intents.map(name => {
-      const l = pub.filter(r => r.intent === name), c = tot('c', l), cp = tot('cp', l);
-      const ranked = l.filter(r => r.rank != null);
-      return {name, n: l.length, c, cp, per: l.length ? c / l.length : null, ctr: ctrOf(l),
+      const l = pub.filter(r => r.intent === name), c = tot('c', l), cp = tot('cp', l), ranked = l.filter(r => r.rank != null);
+      return {name, n: l.length, c, cp, per: l.length && c != null ? c / l.length : null, ctr: ctrOf(l),
               pos: ranked.length ? ranked.reduce((s, r) => s + r.rank, 0) / ranked.length : null,
               top3: l.length ? topCount(l, 'rank', 3) / l.length : null, s: tot('s', l), sp: tot('sp', l), conv: tot('conv', l), khtn: tot('khtn', l)};
     }).filter(x => x.n);
     const bestI = byI.slice().sort((a, b) => (b.per || 0) - (a.per || 0))[0];
-    document.getElementById('sum-internet').innerHTML = `<b>Internet · ${esc(p.label)}</b>: ${fmt.int(pub.length)} bài đã xuất bản mang về ${fmt.int(tot('c', pub))} click (${dtext(tot('c', pub), tot('cp', pub)) || '—'}) và ${fmt.int(tot('conv', pub))} chuyển đổi.${bestI ? ` Dạng hiệu quả nhất theo click/bài: <b>${esc(bestI.name)}</b> (${fmt.dec(bestI.per)} click/bài).` : ''}`;
+    document.getElementById('sum-internet').innerHTML = `<b>Internet · ${esc(p.label)}</b>: ${fmt.int(pub.length)} published articles brought ${cell('int', tot('c', pub))} clicks${tot('cp', pub) ? ` (${dtext(tot('c', pub), tot('cp', pub))})` : ''}.${bestI && bestI.per ? ` Best type by clicks per article: <b>${esc(bestI.name)}</b> (${fmt.dec(bestI.per)}).` : ''}`;
     table('t-intent', [
-      {key: 'name', label: 'Dạng bài'}, {key: 'n', label: 'Số bài', num: true, fmt: 'int'},
-      {key: 'c', label: 'Click', num: true, render: x => dCell(x.c, x.cp)}, {key: 'per', label: 'Click/bài', num: true, fmt: 'dec'},
-      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Hạng TB', num: true, fmt: 'dec', title: 'Trung bình hạng GSC của từ khóa chính'},
-      {key: 'top3', label: '% Top 3', num: true, fmt: 'pct'}, {key: 's', label: 'Phiên', num: true, render: x => dCell(x.s, x.sp)},
-      {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'}, {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'},
+      {key: 'name', label: 'Article type'}, {key: 'n', label: 'Articles', num: true, fmt: 'int'},
+      {key: 'c', label: 'Clicks', num: true, render: x => dCell(x.c, x.cp)}, {key: 'per', label: 'Clicks / article', num: true, fmt: 'dec'},
+      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Avg. position', num: true, fmt: 'dec'},
+      {key: 'top3', label: '% in Top 3', num: true, fmt: 'pct'}, {key: 's', label: 'Sessions', num: true, render: x => dCell(x.s, x.sp)},
+      {key: 'conv', label: 'Key events', num: true, fmt: 'int'}, {key: 'khtn', label: 'Leads', num: true, fmt: 'int'},
     ], byI, {pageSize: 10, sort: ['c', -1]});
-    const bs = buckets(), cols = SER();
-    const netArts = A.filter(a => G.includes(a.nhom));
+    const bs = trimLead(buckets(), b => covered(hasArtG, b)), cols = SER(), netArts = A.filter(a => G.includes(a.nhom) || a.nhom === 'Internet');
     chart('c-net-click', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets: D.intents.map((name, i) => barDS(name,
-      bs.map(b => netArts.filter(a => a.intent === name).reduce((s, a) => s + (aggArt(a, b).c || 0), 0)), cols[i], {stack: 's'}))},
+      bs.map(b => covered(hasArtG, b) ? netArts.filter(a => a.intent === name).reduce((s, a) => s + (aggArt(a, b).c || 0), 0) : null), cols[i], {stack: 's'}))},
       options: trendOpts(bs, 'gc', {stacked: true}, {scales: {x: {stacked: true, grid: {display: false}, ticks: {maxTicksLimit: 12}}, y: {stacked: true, beginAtZero: true}}})}));
-    const byPer = byI.slice().sort((a, b) => (b.per || 0) - (a.per || 0));
-    chart('c-net-per', () => ({type: 'bar', data: {labels: byPer.map(x => x.name), datasets: [barDS('Click/bài', byPer.map(x => x.per), css('--accent'))]},
-      options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true}, y: {grid: {display: false}}}}, _fmt: fmt.dec}));
-    // Audit trước/sau
+    const byPer = byI.filter(x => x.per != null).sort((a, b) => b.per - a.per);
+    chart('c-net-per', () => ({type: 'bar', data: {labels: byPer.map(x => x.name), datasets: [barDS('Clicks / article', byPer.map(x => x.per), css('--accent'))]}, options: hbar(), _fmt: fmt.dec}));
     const N = D.meta.audit_weeks;
-    document.getElementById('auditDesc').textContent = `So sánh ${N} tuần trước và ${N} tuần sau ngày xuất bản lại (cột "Ngày xuất bản" của bài Type = Audit). Chỉ tính bài đã có đủ ${N} tuần sau cập nhật; bài chưa đủ hiện số tạm.`;
-    const audit = netArts.filter(a => a.type.toLowerCase() === 'audit' && a.pub).map(a => {
+    document.getElementById('auditDesc').textContent = `${N} weeks before vs ${N} weeks after the re-publish date of each Audit article. * = fewer than ${N} weeks of data after the update.`;
+    const audit = netArts.filter(a => !a.dup && a.type.toLowerCase() === 'audit' && a.pub).map(a => {
       const wi = W.findIndex(w => a.pub >= w.s && a.pub <= w.e); if (wi < 0) return null;
       const before = [...Array(N).keys()].map(k => wi - 1 - k).filter(k => k >= 0);
       const after = [...Array(N).keys()].map(k => wi + 1 + k).filter(k => k < NW && W[k].gc);
       const b = aggArt(a, {idx: before, src: 'w'}), f = aggArt(a, {idx: after, src: 'w'});
-      return Object.assign({}, a, {cb: b.c, ca: f.c, ib: b.i, ia: f.i, pb: b.pos, pa: f.pos, n_after: after.length,
-        dc: b.c != null && f.c != null ? f.c - b.c : null});
-    }).filter(Boolean);
+      return Object.assign({}, a, {cb: b.c, ca: f.c, ib: b.i, ia: f.i, pb: b.pos, pa: f.pos, n_after: after.length, dc: b.c != null && f.c != null ? f.c - b.c : null});
+    }).filter(x => x && (x.cb != null || x.ca != null));
+    document.getElementById('auditCard').hidden = !audit.length;
     table('t-audit', [
-      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'intent', label: 'Dạng bài'}, {key: 'pub', label: 'Ngày cập nhật', fmt: 'date'},
-      {key: 'cb', label: 'Click trước', num: true, fmt: 'int'}, {key: 'ca', label: 'Click sau', num: true, render: x => `${fmt.int(x.ca)} ${delta(x.ca, x.cb)}${x.n_after < N ? ` <span class="warnflag" title="Mới có ${x.n_after} tuần sau cập nhật">*</span>` : ''}`},
-      {key: 'ib', label: 'Hiển thị trước', num: true, fmt: 'int'}, {key: 'ia', label: 'Hiển thị sau', num: true, render: x => `${fmt.int(x.ia)} ${delta(x.ia, x.ib)}`},
-      {key: 'pb', label: 'Vị trí trước', num: true, fmt: 'dec'}, {key: 'pa', label: 'Vị trí sau', num: true, render: x => `${fmt.dec(x.pa)} ${delta(x.pa, x.pb, 'down')}`},
-    ], audit, {pageSize: 10, sort: ['dc', -1], empty: 'Chưa có bài Audit nào thuộc nhóm Internet.'});
+      {key: 'kw', label: 'Article', cls: 'kw', render: kwCell}, {key: 'intent', label: 'Article type'}, {key: 'pub', label: 'Updated', fmt: 'date'},
+      {key: 'cb', label: 'Clicks before', num: true, fmt: 'int'}, {key: 'ca', label: 'Clicks after', num: true, render: x => `${cell('int', x.ca)} ${delta(x.ca, x.cb)}${x.n_after < N ? ` <span class="warnflag" title="Only ${x.n_after} weeks after the update so far">*</span>` : ''}`},
+      {key: 'pb', label: 'Position before', num: true, fmt: 'dec'}, {key: 'pa', label: 'Position after', num: true, render: x => `${cell('dec', x.pa)} ${delta(x.pa, x.pb, 'down')}`},
+    ], audit, {pageSize: 10, sort: ['dc', -1]});
     table('t-net', [
-      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'intent', label: 'Dạng bài'}, {key: 'type', label: 'Loại'}, {key: 'pic', label: 'PIC'},
-      {key: 'status', label: 'Trạng thái', render: x => stPill(x.status)}, {key: 'pub', label: 'Ngày XB', fmt: 'date'},
-      {key: 'rank', label: 'Hạng', num: true, render: x => rankCell(x.rank, x.rankp)},
-      {key: 'c', label: 'Click', num: true, render: x => dCell(x.c, x.cp)}, {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'},
-      {key: 's', label: 'Phiên', num: true, fmt: 'int'}, {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'}, {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'},
-    ], rows, {pageSize: 15, search: 'Tìm từ khóa…', searchKeys: ['kw', 'url'], filters: [{key: 'intent', label: 'Dạng bài'}, {key: 'type', label: 'Loại'}, {key: 'pic', label: 'PIC'}], sort: ['c', -1]});
+      {key: 'kw', label: 'Article', cls: 'kw', render: kwCell}, {key: 'intent', label: 'Article type'}, {key: 'type', label: 'Kind'}, {key: 'pic', label: 'Writer'},
+      {key: 'status', label: 'Status', render: x => stPill(x.status)}, {key: 'pub', label: 'Published', fmt: 'date'},
+      {key: 'rank', label: 'Position', num: true, render: x => rankCell(x.rank, x.rankp)},
+      {key: 'c', label: 'Clicks', num: true, render: x => dCell(x.c, x.cp)}, {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'},
+      {key: 's', label: 'Sessions', num: true, fmt: 'int'}, {key: 'conv', label: 'Key events', num: true, fmt: 'int'}, {key: 'khtn', label: 'Leads', num: true, fmt: 'int'},
+    ], rows, {pageSize: 15, search: 'Search articles…', searchKeys: ['kw', 'url'], filters: [{key: 'intent', label: 'Article types'}, {key: 'type', label: 'Kinds'}, {key: 'pic', label: 'Writers'}], sort: ['c', -1]});
   },
 
   topic() {
-    const p = cur(), rows = rowsNow();
-    const grp = {};
+    const p = cur(), rows = rowsNow().filter(r => !r.dup), grp = {};
     rows.forEach(r => (grp[r.nhom] = grp[r.nhom] || []).push(r));
     const data = Object.entries(grp).map(([name, l]) => {
-      const pub = l.filter(r => r.published), c = pub.reduce((s, r) => s + (r.c || 0), 0), cp = pub.reduce((s, r) => s + (r.cp || 0), 0);
-      const s = pub.reduce((t, r) => t + (r.s || 0), 0);
-      return {name, total: l.length, published: pub.length, fresh: l.filter(r => inP(r.pub, p)).length, c, cp,
-              per: pub.length ? c / pub.length : null, s, sper: pub.length ? s / pub.length : null,
-              conv: pub.reduce((t, r) => t + (r.conv || 0), 0), top3: pub.length ? topCount(pub, 'rank', 3) / pub.length : null,
-              top10: pub.length ? topCount(pub, 'rank', 10) / pub.length : null};
+      const pub = l.filter(r => r.published), c = tot('c', pub), s = tot('s', pub);
+      return {name, total: l.length, published: pub.length, fresh: l.filter(r => inP(r.pub, p)).length, c, cp: tot('cp', pub),
+              per: pub.length && c != null ? c / pub.length : null, s, sper: pub.length && s != null ? s / pub.length : null, conv: tot('conv', pub),
+              top3: pub.length ? topCount(pub, 'rank', 3) / pub.length : null, top10: pub.length ? topCount(pub, 'rank', 10) / pub.length : null};
     });
-    const best = data.filter(x => x.published >= 3).sort((a, b) => (b.per || 0) - (a.per || 0))[0];
-    document.getElementById('sum-topic').innerHTML = `<b>${esc(p.label)}</b>: ${data.length} nhóm chủ đề.${best ? ` Nhóm có click/bài cao nhất: <b>${esc(best.name)}</b> (${fmt.dec(best.per)}).` : ''}`;
-    const g = data.filter(x => x.published);
-    const byClick = g.slice().sort((a, b) => (b.per || 0) - (a.per || 0));
-    chart('c-topic-click', () => ({type: 'bar', data: {labels: byClick.map(x => x.name), datasets: [barDS('Click TB/bài', byClick.map(x => x.per), css('--accent'))]},
-      options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true}, y: {grid: {display: false}}}}, _fmt: fmt.dec}));
+    const best = data.filter(x => x.published >= 3 && x.per != null).sort((a, b) => b.per - a.per)[0];
+    document.getElementById('sum-topic').innerHTML = `<b>${esc(p.label)}</b>: ${data.length} topic groups.${best ? ` Most clicks per article: <b>${esc(best.name)}</b> (${fmt.dec(best.per)}).` : ''}`;
+    const g = data.filter(x => x.published && x.name !== 'Ungrouped');
+    const byClick = g.filter(x => x.per != null).sort((a, b) => b.per - a.per);
+    chart('c-topic-click', () => ({type: 'bar', data: {labels: byClick.map(x => x.name), datasets: [barDS('Clicks / article', byClick.map(x => x.per), css('--accent'))]}, options: hbar(), _fmt: fmt.dec}));
     const byTop = g.slice().sort((a, b) => (b.top3 || 0) - (a.top3 || 0));
-    chart('c-topic-top3', () => ({type: 'bar', data: {labels: byTop.map(x => x.name), datasets: [barDS('% Top 3', byTop.map(x => x.top3), css('--s1'))]},
-      options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true, ticks: {callback: v => fmt.pct0(v)}}, y: {grid: {display: false}}}}, _fmt: fmt.pct}));
+    chart('c-topic-top3', () => ({type: 'bar', data: {labels: byTop.map(x => x.name), datasets: [barDS('% in Top 3', byTop.map(x => x.top3), css('--s1'))]}, options: hbar(null, {ticks: {callback: v => fmt.pct0(v)}}), _fmt: fmt.pct}));
     table('t-groups', [
-      {key: 'name', label: 'Nhóm'}, {key: 'total', label: 'Số bài', num: true, fmt: 'int'}, {key: 'published', label: 'Đã XB', num: true, fmt: 'int'},
-      {key: 'fresh', label: 'XB trong kỳ', num: true, fmt: 'int'}, {key: 'c', label: 'Click', num: true, render: x => dCell(x.c, x.cp)},
-      {key: 'per', label: 'Click/bài', num: true, fmt: 'dec'}, {key: 's', label: 'Phiên', num: true, fmt: 'int'},
-      {key: 'sper', label: 'Phiên/bài', num: true, fmt: 'dec'}, {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'},
+      {key: 'name', label: 'Group'}, {key: 'total', label: 'Articles', num: true, fmt: 'int'}, {key: 'published', label: 'Published', num: true, fmt: 'int'},
+      {key: 'fresh', label: 'New this period', num: true, fmt: 'int'}, {key: 'c', label: 'Clicks', num: true, render: x => dCell(x.c, x.cp)},
+      {key: 'per', label: 'Clicks / article', num: true, fmt: 'dec'}, {key: 's', label: 'Sessions', num: true, fmt: 'int'},
+      {key: 'sper', label: 'Sessions / article', num: true, fmt: 'dec'}, {key: 'conv', label: 'Key events', num: true, fmt: 'int'},
       {key: 'top3', label: '% Top 3', num: true, fmt: 'pct'}, {key: 'top10', label: '% Top 10', num: true, fmt: 'pct'},
     ], data, {pageSize: 50, sort: ['total', -1]});
     table('t-coverage', [
-      {key: 'name', label: 'Nhóm chủ đề'}, {key: 'topics', label: 'Số topic', num: true, fmt: 'int'},
-      {key: 'topics_cov', label: 'Topic đã có bài', num: true, fmt: 'int'}, {key: 'kws', label: 'Số KW', num: true, fmt: 'int'},
-      {key: 'covered', label: 'KW đã có bài', num: true, fmt: 'int'}, {key: 'rate', label: '% phủ KW', num: true, fmt: 'pct'},
-      {key: 'sv', label: 'Tổng SV', num: true, fmt: 'int'}, {key: 'sv_cov', label: 'SV đã phủ', num: true, fmt: 'int'},
-    ], D.coverage, {pageSize: 50, sort: ['sv', -1], empty: 'Chưa đọc được sheet Topic Cluster.'});
+      {key: 'name', label: 'Topic group'}, {key: 'topics', label: 'Topics', num: true, fmt: 'int'},
+      {key: 'topics_cov', label: 'Topics with an article', num: true, fmt: 'int'}, {key: 'kws', label: 'Keywords', num: true, fmt: 'int'},
+      {key: 'covered', label: 'Keywords covered', num: true, fmt: 'int'}, {key: 'rate', label: '% covered', num: true, fmt: 'pct'},
+      {key: 'sv', label: 'Total search volume', num: true, fmt: 'int'}, {key: 'sv_cov', label: 'Search volume covered', num: true, fmt: 'int'},
+    ], D.coverage, {pageSize: 50, sort: ['sv', -1], empty: 'The Topic Cluster sheet could not be read.'});
   },
 
   progress() {
-    const p = cur(), pp = prevP();
-    const when = a => a.pub || a.deadline;
-    const inPer = per => A.filter(a => inP(when(a), per));
-    const cnt = (l, s) => l.filter(a => a.status === s).length;
+    const p = cur(), pp = prevP(), when = a => a.pub || a.deadline;
+    const inPer = per => A.filter(a => !a.dup && inP(when(a), per)), cnt = (l, s) => l.filter(a => a.status === s).length;
     const now = inPer(p), before = pp ? inPer(pp) : [];
-    document.getElementById('progChips').innerHTML = `<div class="chip"><b>${fmt.int(now.length)}<span class="d">${pp ? delta(now.length, before.length) : ''}</span></b><span>Bài trong kỳ</span></div>` +
-      D.statuses.map(s => `<div class="chip"><b>${fmt.int(cnt(now, s))}</b><span>${stPill(s)}</span></div>`).join('');
-    const today = D.meta.today, backlog = A.filter(a => ['Cần sửa', 'Đợi duyệt', 'Đã order'].includes(a.status)).map(a => Object.assign({}, a,
+    const sts = D.statuses.filter(s => A.some(a => a.status === s));
+    document.getElementById('progChips').innerHTML = chip(fmt.int(now.length), 'Articles this period', pp ? delta(now.length, before.length) : '') +
+      sts.map(s => chip(fmt.int(cnt(now, s)), stPill(s))).join('');
+    const today = D.meta.today, backlog = A.filter(a => OPEN.includes(a.status)).map(a => Object.assign({}, a,
       {overdue: a.deadline && a.deadline < today ? Math.round((new Date(today) - new Date(a.deadline)) / 864e5) : 0}));
-    document.getElementById('sum-progress').innerHTML = `<b>${esc(p.label)}</b>: ${fmt.int(now.length)} bài (${fmt.int(cnt(now, 'Đã duyệt') + cnt(now, 'Đã sửa'))} đã duyệt). Hiện còn <b>${fmt.int(backlog.length)}</b> bài tồn, trong đó ${fmt.int(backlog.filter(b => b.overdue).length)} bài quá deadline.`;
+    document.getElementById('sum-progress').innerHTML = `<b>${esc(p.label)}</b>: ${fmt.int(now.length)} articles (${fmt.int(now.filter(a => OK.includes(a.status)).length)} approved). <b>${fmt.int(backlog.length)}</b> articles are still open, ${fmt.int(backlog.filter(b => b.overdue).length)} of them past the deadline.`;
     const bs = buckets().filter(b => A.some(a => inP(when(a), b))), cols = SER();
-    chart('c-progress', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets:
-      D.statuses.map((s, i) => barDS(s, bs.map(b => cnt(inPer(b), s)), cols[i], {stack: 's'}))},
-      options: {plugins: {marker: {sel: bs.findIndex(b => b.start <= p.end && p.end <= b.end) >= 0 ? bs.findIndex(b => b.start <= p.end && p.end <= b.end) : bs.length - 1}, tooltip: {callbacks: {title: c => bs[c[0].dataIndex].label}}},
+    const selI = bs.findIndex(b => b.start <= p.end && p.end <= b.end);
+    chart('c-progress', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets: sts.map((s, i) => barDS(s, bs.map(b => cnt(inPer(b), s)), stColor(s), {stack: 's'}))},
+      options: {plugins: {marker: {sel: selI >= 0 ? selI : bs.length - 1}, tooltip: {callbacks: {title: c => bs[c[0].dataIndex].label}}},
         scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
     table('t-backlog', [
-      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: x => x.docs ? `<a href="${esc(x.docs)}" target="_blank" rel="noopener">${esc(x.kw)}</a>` : esc(x.kw)},
-      {key: 'status', label: 'Trạng thái', render: x => stPill(x.status)}, {key: 'nhom', label: 'Nhóm'}, {key: 'pic', label: 'PIC'},
-      {key: 'type', label: 'Loại'}, {key: 'deadline', label: 'Deadline', fmt: 'date'},
-      {key: 'overdue', label: 'Quá hạn', num: true, render: x => x.overdue ? `<span class="down">${x.overdue} ngày</span>` : '<span class="muted">—</span>'},
-    ], backlog, {search: 'Tìm từ khóa…', searchKeys: ['kw'], filters: [{key: 'status', label: 'Trạng thái'}, {key: 'pic', label: 'PIC'}, {key: 'nhom', label: 'Nhóm'}], sort: ['overdue', -1]});
+      {key: 'kw', label: 'Keyword', cls: 'kw', render: x => x.docs ? `<a href="${esc(x.docs)}" target="_blank" rel="noopener">${esc(x.kw)}</a>` : esc(x.kw)},
+      {key: 'status', label: 'Status', render: x => stPill(x.status)}, {key: 'nhom', label: 'Group'}, {key: 'pic', label: 'Writer'},
+      {key: 'type', label: 'Kind'}, {key: 'deadline', label: 'Deadline', fmt: 'date'},
+      {key: 'overdue', label: 'Overdue', num: true, keep: true, render: x => x.overdue ? `<span class="down">${x.overdue} day${x.overdue > 1 ? 's' : ''}</span>` : NA},
+    ], backlog, {search: 'Search keywords…', searchKeys: ['kw'], filters: [{key: 'status', label: 'Statuses'}, {key: 'pic', label: 'Writers'}, {key: 'nhom', label: 'Groups'}], sort: ['overdue', -1], empty: 'Nothing open. 🎉'});
   },
 
   pic() {
-    const p = cur(), pp = prevP(), rows = rowsNow();
-    const ok = s => s === 'Đã duyệt' || s === 'Đã sửa';
+    const p = cur(), pp = prevP(), rows = rowsNow().filter(r => !r.dup);
     const stats = per => {
       const res = {};
       rows.forEach(r => {
-        const o = res[r.pic] = res[r.pic] || {name: r.pic, n: 0, ok: 0, fix: 0, pend: 0, pub: 0, s: 0, c: 0};
-        if (inP(r.deadline, per)) { o.n++; if (ok(r.status)) o.ok++; if (r.status === 'Cần sửa') o.fix++; if (['Đợi duyệt', 'Đã order', 'Cần sửa'].includes(r.status)) o.pend++; }
-        if (r.published) { o.pub++; o.s += r.s || 0; o.c += r.c || 0; }
+        const o = res[r.pic] = res[r.pic] || {name: r.pic, n: 0, ok: 0, fix: 0, pend: 0, pub: 0, s: null, c: null};
+        if (inP(r.deadline, per)) { o.n++; if (OK.includes(r.status)) o.ok++; if (r.status === 'Needs fixes') o.fix++; if (OPEN.includes(r.status)) o.pend++; }
+        if (r.published) { o.pub++; if (r.s != null) o.s = (o.s || 0) + r.s; if (r.c != null) o.c = (o.c || 0) + r.c; }
       });
       return res;
     };
     const s1 = stats(p), s0 = pp ? stats(pp) : {};
-    const data = Object.values(s1).filter(o => o.n || o.s).map(o => Object.assign(o, {rate: o.n ? o.ok / o.n : null, sper: o.pub ? o.s / o.pub : null,
-      cper: o.pub ? o.c / o.pub : null, np: s0[o.name] ? s0[o.name].n : null}));
-    document.getElementById('sum-pic').innerHTML = `<b>${esc(p.label)}</b>: ${data.filter(o => o.n).length} PIC có bài được giao, tổng ${fmt.int(data.reduce((t, o) => t + o.n, 0))} bài. PIC không có bài trong kỳ (ví dụ đã nghỉ) sẽ không hiện.`;
+    const data = Object.values(s1).filter(o => o.n).map(o => Object.assign(o, {rate: o.n ? o.ok / o.n : null, sper: o.pub && o.s != null ? o.s / o.pub : null,
+      cper: o.pub && o.c != null ? o.c / o.pub : null, np: s0[o.name] ? s0[o.name].n : null}));
+    document.getElementById('sum-pic').innerHTML = `<b>${esc(p.label)}</b>: ${data.length} writers had articles due, ${fmt.int(data.reduce((t, o) => t + o.n, 0))} articles in total. Writers with nothing due in this period are hidden.`;
     table('t-pics', [
-      {key: 'name', label: 'PIC'}, {key: 'n', label: 'Bài được giao', num: true, render: x => `${fmt.int(x.n)} ${delta(x.n, x.np)}`},
-      {key: 'rate', label: 'Tỷ lệ duyệt', num: true, fmt: 'pct'}, {key: 'fix', label: 'Cần sửa', num: true, fmt: 'int'},
-      {key: 'pend', label: 'Còn tồn', num: true, fmt: 'int'}, {key: 'pub', label: 'Tổng bài đã XB', num: true, fmt: 'int'},
-      {key: 'cper', label: 'Click TB/bài', num: true, fmt: 'dec'}, {key: 'sper', label: 'Phiên TB/bài', num: true, fmt: 'dec'},
-    ], data, {pageSize: 30, sort: ['n', -1], empty: 'Không có PIC nào có bài trong kỳ này.'});
-    const months = PERIODS.month.filter(m => A.some(a => inP(a.deadline, m)));
-    const pics = [...new Set(A.map(a => a.pic))].sort((a, b) => a.localeCompare(b, 'vi'));
+      {key: 'name', label: 'Writer'}, {key: 'n', label: 'Assigned', num: true, render: x => `${fmt.int(x.n)} ${delta(x.n, x.np)}`},
+      {key: 'rate', label: 'Approval rate', num: true, fmt: 'pct'}, {key: 'fix', label: 'Needs fixes', num: true, fmt: 'int'},
+      {key: 'pend', label: 'Still open', num: true, fmt: 'int'}, {key: 'pub', label: 'Published (all time)', num: true, fmt: 'int'},
+      {key: 'cper', label: 'Clicks / article', num: true, fmt: 'dec'}, {key: 'sper', label: 'Sessions / article', num: true, fmt: 'dec'},
+    ], data, {pageSize: 30, sort: ['n', -1], empty: 'No writer had articles due in this period.'});
+    const months = PERIODS.month.filter(m => A.some(a => !a.dup && inP(a.deadline, m)));
+    const pics = [...new Set(A.map(a => a.pic))].sort((a, b) => a === 'Unassigned' ? 1 : b === 'Unassigned' ? -1 : a.localeCompare(b, 'vi'));
     const cols = SER();
     chart('c-pic-month', () => ({type: 'bar', data: {labels: months.map(m => m.short), datasets: pics.slice(0, 8).map((pc, i) =>
-      barDS(pc, months.map(m => A.filter(a => a.pic === pc && inP(a.deadline, m)).length || null), cols[i], {stack: 's'}))},
+      barDS(pc, months.map(m => A.filter(a => !a.dup && a.pic === pc && inP(a.deadline, m)).length || null), cols[i], {stack: 's'}))},
       options: {plugins: {tooltip: {callbacks: {title: c => months[c[0].dataIndex].label}}}, scales: {x: {stacked: true, grid: {display: false}}, y: {stacked: true, beginAtZero: true, ticks: {precision: 0}}}}}));
-    const mrows = pics.map(pc => { const o = {name: pc}; months.forEach(m => { const l = A.filter(a => a.pic === pc && inP(a.deadline, m)); o[m.key] = l.length ? `${l.length} / ${l.filter(a => ok(a.status)).length}` : ''; }); return o; });
-    table('t-picmonth', [{key: 'name', label: 'PIC'}].concat(months.map(m => ({key: m.key, label: m.short, num: true, render: x => x[m.key] || '<span class="muted">·</span>'}))), mrows, {pageSize: 30});
+    const mrows = pics.map(pc => { const o = {name: pc}; months.forEach(m => { const l = A.filter(a => !a.dup && a.pic === pc && inP(a.deadline, m)); o[m.key] = l.length || null; o[m.key + 'ok'] = l.filter(a => OK.includes(a.status)).length; }); return o; });
+    table('t-picmonth', [{key: 'name', label: 'Writer'}].concat(months.map(m => ({key: m.key, label: m.short, num: true, keep: true, title: 'Assigned / approved',
+      render: x => x[m.key] ? `${x[m.key]} <span class="muted">/ ${x[m.key + 'ok']}</span>` : NA}))), mrows, {pageSize: 30});
   },
 
   articles() {
-    const p = cur(), rows = rowsNow();
-    const rtCol = D.meta.has_rt ? [{key: 'rt', label: 'Ahrefs RT', num: true, fmt: 'int', title: 'Hạng Ahrefs Rank Tracker'}] : [];
+    const rows = rowsNow();
     table('t-articles', [
-      {key: 'kw', label: 'Từ khóa', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'}, {key: 'pic', label: 'PIC'},
-      {key: 'status', label: 'Trạng thái', render: x => stPill(x.status)}, {key: 'pub', label: 'Ngày XB', fmt: 'date'},
-      {key: 'sv', label: 'SV', num: true, fmt: 'int', title: 'Search volume trong sheet'},
-      {key: 'rank', label: 'Hạng GSC', num: true, render: x => rankCell(x.rank, x.rankp) + (x.ru ? ` <span class="warnflag" title="Google đang xếp hạng URL khác: ${esc(x.ru)}">!</span>` : ''), title: 'Vị trí TB của từ khóa chính, cuối kỳ; ▲▼ so với cuối kỳ trước'}, ...rtCol,
-      {key: 'c', label: 'Click', num: true, render: x => dCell(x.c, x.cp)}, {key: 'i', label: 'Hiển thị', num: true, fmt: 'int'},
-      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'}, {key: 'pos', label: 'Vị trí TB', num: true, fmt: 'dec'},
-      {key: 's', label: 'Phiên', num: true, fmt: 'int'}, {key: 'eng', label: 'Tương tác/phiên', num: true, fmt: 'sec'},
-      {key: 'conv', label: 'Chuyển đổi', num: true, fmt: 'int'}, {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Đơn TC', num: true, fmt: 'int'},
-    ], rows, {pageSize: 25, search: 'Tìm từ khóa hoặc URL…', searchKeys: ['kw', 'url'],
-      filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'}, {key: 'pic', label: 'PIC'}, {key: 'status', label: 'Trạng thái'}, {key: 'type', label: 'Loại'}],
+      {key: 'kw', label: 'Keyword', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Group'}, {key: 'intent', label: 'Article type'}, {key: 'pic', label: 'Writer'},
+      {key: 'status', label: 'Status', render: x => stPill(x.status)}, {key: 'pub', label: 'Published', fmt: 'date'},
+      {key: 'sv', label: 'Search volume', num: true, fmt: 'int', title: 'Monthly search volume from the sheet'},
+      {key: 'rank', label: 'Position', num: true, render: x => rankCell(x.rank, x.rankp) + (x.ru ? ` <span class="warnflag" title="Google ranks another URL: ${esc(x.ru)}">!</span>` : ''), title: 'Average Google position at the end of the period; ▲▼ vs previous period'},
+      {key: 'c', label: 'Clicks', num: true, render: x => dCell(x.c, x.cp)}, {key: 'i', label: 'Impressions', num: true, fmt: 'int'},
+      {key: 'ctr', label: 'CTR', num: true, fmt: 'pct'},
+      {key: 's', label: 'Sessions', num: true, fmt: 'int'}, {key: 'eng', label: 'Engagement / session', num: true, fmt: 'sec'},
+      {key: 'conv', label: 'Key events', num: true, fmt: 'int'}, {key: 'khtn', label: 'Leads', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Orders', num: true, fmt: 'int'},
+    ], rows, {pageSize: 25, search: 'Search keyword or URL…', searchKeys: ['kw', 'url'],
+      filters: [{key: 'nhom', label: 'Groups'}, {key: 'intent', label: 'Article types'}, {key: 'pic', label: 'Writers'}, {key: 'status', label: 'Statuses'}, {key: 'type', label: 'Kinds'}],
       sort: ['c', -1],
-      csv: [['kw','Từ khóa'],['nhom','Nhóm'],['intent','Dạng bài'],['pic','PIC'],['status','Trạng thái'],['type','Loại'],['url','URL'],['pub','Ngày XB'],['sv','SV'],
-            ['rank','Hạng GSC'],['rankp','Hạng kỳ trước'],['rt','Ahrefs RT'],['c','Click'],['cp','Click kỳ trước'],['i','Hiển thị'],['ctr','CTR'],['pos','Vị trí TB'],
-            ['s','Phiên'],['eng','Giây tương tác/phiên'],['conv','Chuyển đổi'],['khtn','KHTN'],['don_tc','Đơn TC'],['don_ht','Đơn HT']]});
+      csv: [['kw','Keyword'],['nhom','Group'],['intent','Article type'],['pic','Writer'],['status','Status'],['type','Kind'],['url','URL'],['pub','Published'],['sv','Search volume'],
+            ['rank','Position'],['rankp','Previous position'],['c','Clicks'],['cp','Previous clicks'],['i','Impressions'],['ctr','CTR'],['pos','Avg. position'],
+            ['s','Sessions'],['eng','Engagement seconds / session'],['conv','Key events'],['khtn','Leads'],['don_tc','Orders'],['don_ht','Completed orders'],['dup','Same URL as']]});
   },
 
   leads() {
     const L = D.leads, s = k => L.reduce((a, x) => a + (x[k] || 0), 0), G = D.meta.internet_groups;
-    const net = L.filter(x => G.includes(x.nhom));
-    document.getElementById('sum-leads').innerHTML = `Khoảng thời gian theo bộ lọc trong sheet Leads${D.meta.leads_period ? ': <b>' + esc(D.meta.leads_period) + '</b>' : ''} (không đổi theo kỳ đang chọn). Bài Internet mang về <b>${fmt.int(net.reduce((a, x) => a + x.khtn, 0))}</b> KHTN.`;
+    const net = L.filter(x => G.includes(x.nhom) || x.nhom === 'Internet'), netK = net.reduce((a, x) => a + x.khtn, 0);
+    document.getElementById('sum-leads').innerHTML = `Date range follows the filter in the Leads sheet${D.meta.leads_period ? ': <b>' + esc(D.meta.leads_period) + '</b>' : ''} (it does not change with the period picker). Internet articles brought <b>${fmt.int(netK)}</b> leads.`;
     document.getElementById('leadChips').innerHTML = [
-      [fmt.int(L.length), 'bài /tin-tuc/ có KHTN'], [fmt.int(s('khtn')), 'KHTN từ blog'], [fmt.int(s('don_tc')), 'đơn thành công'],
-      [fmt.int(net.reduce((a, x) => a + x.khtn, 0)), 'KHTN từ bài Internet'],
-      [D.meta.leads_site_total ? fmt.pct(s('khtn') / D.meta.leads_site_total) : '—', 'tỷ trọng KHTN của blog'],
-    ].map(([v, l]) => `<div class="chip"><b>${v}</b><span>${l}</span></div>`).join('');
-    document.getElementById('leadDesc').textContent = D.meta.leads_period ? `Theo bộ lọc trong sheet Leads: ${D.meta.leads_period}.` : '';
+      chip(fmt.int(L.length), 'Blog articles with leads'), chip(fmt.int(s('khtn')), 'Leads from blog'), chip(fmt.int(s('don_tc')), 'Orders'),
+      chip(fmt.int(netK), 'Leads from Internet articles'),
+      chip(D.meta.leads_site_total ? fmt.pct(s('khtn') / D.meta.leads_site_total) : NA, 'Blog share of all leads'),
+    ].join('');
+    document.getElementById('leadDesc').textContent = D.meta.leads_period ? `Leads sheet filter: ${D.meta.leads_period}.` : '';
     const grp = {};
     L.forEach(x => { const o = grp[x.nhom] = grp[x.nhom] || {name: x.nhom, n: 0, khtn: 0, don_tc: 0, don_ht: 0}; o.n++; o.khtn += x.khtn; o.don_tc += x.don_tc; o.don_ht += x.don_ht; });
     const g = Object.values(grp).sort((a, b) => b.khtn - a.khtn);
-    chart('c-leads', () => ({type: 'bar', data: {labels: g.map(x => x.name), datasets: [barDS('KHTN', g.map(x => x.khtn), css('--accent'))]},
-      options: {indexAxis: 'y', interaction: {mode: 'nearest', axis: 'y', intersect: false}, scales: {x: {beginAtZero: true}, y: {grid: {display: false}}}}}));
-    table('t-leadgroups', [{key: 'name', label: 'Nhóm'}, {key: 'n', label: 'Số bài', num: true, fmt: 'int'},
-      {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Đơn TC', num: true, fmt: 'int'}, {key: 'don_ht', label: 'Đơn HT', num: true, fmt: 'int'}], g, {pageSize: 20});
+    chart('c-leads', () => ({type: 'bar', data: {labels: g.map(x => x.name), datasets: [barDS('Leads', g.map(x => x.khtn), css('--accent'))]}, options: hbar()}));
+    table('t-leadgroups', [{key: 'name', label: 'Group'}, {key: 'n', label: 'Articles', num: true, fmt: 'int'},
+      {key: 'khtn', label: 'Leads', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Orders', num: true, fmt: 'int'}, {key: 'don_ht', label: 'Completed', num: true, fmt: 'int'}], g, {pageSize: 20, sort: ['khtn', -1]});
     table('t-leads', [
-      {key: 'kw', label: 'Bài', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'}, {key: 'pic', label: 'PIC'},
-      {key: 'khtn', label: 'KHTN', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Đơn TC', num: true, fmt: 'int'},
-      {key: 'don_ht', label: 'Đơn HT', num: true, fmt: 'int'}, {key: 'rate', label: '% Đơn TC', num: true, fmt: 'pct'},
-    ], L, {pageSize: 20, search: 'Tìm bài…', searchKeys: ['kw', 'url'], filters: [{key: 'nhom', label: 'Nhóm'}, {key: 'intent', label: 'Dạng bài'}, {key: 'pic', label: 'PIC'}]});
+      {key: 'kw', label: 'Article', cls: 'kw', render: kwCell}, {key: 'nhom', label: 'Group'}, {key: 'intent', label: 'Article type'}, {key: 'pic', label: 'Writer'},
+      {key: 'khtn', label: 'Leads', num: true, fmt: 'int'}, {key: 'don_tc', label: 'Orders', num: true, fmt: 'int'},
+      {key: 'don_ht', label: 'Completed', num: true, fmt: 'int'}, {key: 'rate', label: 'Order rate', num: true, fmt: 'pct'},
+    ], L, {pageSize: 20, search: 'Search articles…', searchKeys: ['kw', 'url'], filters: [{key: 'nhom', label: 'Groups'}, {key: 'intent', label: 'Article types'}, {key: 'pic', label: 'Writers'}], sort: ['khtn', -1]});
   },
 };
 
-// ============================================================ bộ lọc kỳ
+// ============================================================ period picker
 const granSeg = document.getElementById('granSeg'), periodSel = document.getElementById('periodSel'), cmpText = document.getElementById('cmpText');
 granSeg.innerHTML = GRANS.map(([g, n]) => `<button data-g="${g}">${n}</button>`).join('');
 function fillPeriods() {
-  periodSel.innerHTML = PERIODS[gran].slice().reverse().map(p => `<option value="${p.key}" ${p.key === pkey ? 'selected' : ''}>${esc(p.label)}${p.ac ? '' : ' · đang chạy'}</option>`).join('');
+  periodSel.innerHTML = PERIODS[gran].slice().reverse().map(p => `<option value="${p.key}" ${p.key === pkey ? 'selected' : ''}>${esc(p.label)}${p.ac && p.gc ? '' : ' · in progress'}</option>`).join('');
   const pp = prevP(), p = cur();
-  cmpText.innerHTML = (pp ? `so với ${esc(pp.label)}` : '') + (p.gc ? '' : ' <span class="partial">· GSC chưa đủ dữ liệu cho kỳ này</span>');
+  cmpText.innerHTML = (pp ? `vs ${esc(pp.label)}` : '') + (p.gc ? '' : ' <span class="partial">· Search Console data incomplete</span>');
 }
 function onPeriodChange() { LS.set('seo-gran', gran); LS.set('seo-period-' + gran, pkey); fillPeriods(); syncSeg(); showTab(activeTab); }
 granSeg.onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; gran = b.dataset.g;
   pkey = LS.get('seo-period-' + gran); if (!PERIODS[gran].some(p => p.key === pkey)) pkey = defaultKey(gran); onPeriodChange(); };
 periodSel.onchange = () => { pkey = periodSel.value; onPeriodChange(); };
 
-// ============================================================ giao diện sáng/tối + bộ màu
+// ============================================================ theme + palette
 const root = document.documentElement, themeBtn = document.getElementById('themeBtn');
 function syncControls() {
-  themeBtn.textContent = root.dataset.theme === 'dark' ? '☀︎ Sáng' : '☾ Tối';
+  themeBtn.textContent = root.dataset.theme === 'dark' ? '☀ Light' : '☾ Dark';
   document.querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.p === root.dataset.palette));
 }
 const redrawAll = () => Object.keys(charts).forEach(drawChart);
 themeBtn.onclick = () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; LS.set('seo-theme', root.dataset.theme); syncControls(); redrawAll(); };
 document.querySelectorAll('.swatch').forEach(s => s.onclick = () => { root.dataset.palette = s.dataset.p; LS.set('seo-palette', s.dataset.p); syncControls(); redrawAll(); });
 
-// ============================================================ khởi động
+// ============================================================ start
 syncControls(); initScopeSegs(); fillPeriods(); syncSeg();
-document.getElementById('subline').textContent = `Cập nhật ${D.meta.generated} (giờ VN) · ${nf.format(A.length)} bài trong sheet, ${nf.format(A.filter(a => a.url).length)} đã xuất bản`;
+document.getElementById('subline').textContent = `Updated ${D.meta.generated} (Vietnam time) · ${nf.format(A.filter(a => !a.dup).length)} articles in the sheet, ${nf.format(A.filter(a => a.url && !a.dup).length)} published`;
 document.getElementById('sampleBanner').hidden = !D.meta.sample;
 if ((D.meta.notes || []).length) { document.getElementById('notesBox').hidden = false;
   document.getElementById('notesList').innerHTML = D.meta.notes.map(n => `<li>${esc(n)}</li>`).join(''); }
-document.getElementById('foot').innerHTML = `“By Thanh” = các bài có URL trong sheet Topic – Thanh. Tuần tính từ thứ Hai đến Chủ nhật; tháng/năm tính theo lịch dương. Nguồn: Google Sheet, ${esc(D.meta.gsc_source)}${D.meta.has_rt ? ', Ahrefs Rank Tracker' : ''}, GA4. Tự động cập nhật 8h sáng thứ Hai hàng tuần.`;
+document.getElementById('foot').innerHTML = `“Mine” = articles listed in the Topic – Thanh sheet. Weeks run Monday to Sunday; months and years follow the calendar. Sources: Google Sheet, Google Search Console (via Ahrefs and Windsor.ai), GA4 (via Windsor.ai). Updates automatically every Monday morning, Vietnam time.`;
 const start = (location.hash || '').slice(1);
 showTab(TABS.some(t => t[0] === start) ? start : (LS.get('seo-tab') || 'overview'));
 }

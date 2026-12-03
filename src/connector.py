@@ -113,18 +113,15 @@ def load_raw(today=None):
     ga4_weeks = sorted({r[0] for r in ga4["rows"]} | {r[0] for r in site_rows})
 
     notes = [
-        "Số liệu lấy qua connector Ahrefs (dữ liệu Google Search Console) và Google Sheet.",
-        "Toàn web: Ahrefs có số đến hết 30/10/2026; thêm 3 tuần 9/11–29/11/2026 lấy thẳng từ Google Search Console qua Windsor.ai.",
-        "Blog và By Thanh (GSC) có đến 30/11/2026.",
-        "Số từng bài và thứ hạng (vị trí trung bình trên Google) hiện có theo tháng: tháng 10 và 11/2026.",
+        "Sources: Google Search Console (via Ahrefs and Windsor.ai), GA4 (via Windsor.ai) and the Topic – Thanh Google Sheet.",
+        "Blog and Mine search data: up to 30 Nov 2026. Site-wide search data: up to 30 Oct 2026, plus 9–29 Nov 2026.",
+        "Per-article numbers and rankings are monthly (Oct and Nov 2026). Ranking = the article's average Google position across all its queries.",
     ]
     if ga4_weeks:
-        notes.append("GA4 (phiên, người dùng, lượt xem, chuyển đổi) lấy qua Windsor.ai, hiện có các tuần "
-                     + ", ".join(f"{w[:4]}-W{w[4:]}" for w in ga4_weeks)
-                     + " (9/11–29/11/2026) và tháng 11/2026 tính từ 3/11 (thiếu ngày 1–2/11). Gói dùng thử Windsor chỉ cho lấy 30 ngày gần nhất, nên các kỳ trước chưa có số GA4.")
-        notes.append("Toàn web tháng 11/2026 (GSC) cũng tính từ 3/11; tháng 10/2026 toàn web chưa có số.")
+        notes.append("GA4 is available from 3 Nov 2026 only (weeks " + ", ".join(f"W{w[4:]}" for w in ga4_weeks)
+                     + " and Nov 2026 from the 3rd). Earlier periods show \u201c–\u201d.")
     else:
-        notes.append("Chưa có số GA4 (phiên, chuyển đổi).")
+        notes.append("GA4 is not connected yet, so sessions and key events show \u201c–\u201d.")
     return {"today": str(today), "fetched_at": dt.datetime.now().isoformat(timespec="seconds"),
             "sheets": {config.SHEET_ARTICLES: arts, config.SHEET_LEADS: leads, config.SHEET_CLUSTER: cluster},
             "gsc": gsc, "rank_tracker": [],

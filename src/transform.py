@@ -13,14 +13,18 @@ from urllib.parse import urlparse
 import config
 
 VN_TZ = dt.timezone(dt.timedelta(hours=7))
-STATUSES = ["Đã duyệt", "Đã sửa", "Đợi duyệt", "Cần sửa", "Đã order"]
-INTENTS = ["Là gì", "So sánh", "Hướng dẫn", "Lỗi / sửa", "Top / review", "Khác"]
+# Nhãn hiển thị bằng tiếng Anh (giá trị gốc trong sheet là tiếng Việt)
+STATUS_EN = {"Đã duyệt": "Approved", "Đã sửa": "Revised", "Đợi duyệt": "In review", "Cần sửa": "Needs fixes", "Đã order": "Assigned"}
+STATUSES = ["Approved", "Revised", "In review", "Needs fixes", "Assigned", "No status"]
+GROUP_EN = {"Thủ thuật": "Tips & how-to", "Ngoại hạng Anh": "Premier League", "Game": "Gaming", "Hình nền": "Wallpapers",
+            "Truyền hình": "TV & streaming", "Thể thao": "Sports", "C1": "Champions League"}
+INTENTS = ["What is", "Comparison", "How-to", "Troubleshooting", "Top / review", "Other"]
 INTENT_RULES = [  # thứ tự quan trọng: luật đầu tiên khớp sẽ được chọn
-    ("So sánh", r"so sánh|\bvs\b|khác nhau|khác gì|nên chọn"),
-    ("Lỗi / sửa", r"lỗi|không (vào|kết nối|nhận|bắt|lên|hoạt động)|chập chờn|\byếu\b|\bchậm\b|nguyên nhân|khắc phục|\bsửa\b|\bbị\b"),
-    ("Là gì", r"là gì|nghĩa là|là sao|định nghĩa|có nghĩa"),
+    ("Comparison", r"so sánh|\bvs\b|khác nhau|khác gì|nên chọn"),
+    ("Troubleshooting", r"lỗi|không (vào|kết nối|nhận|bắt|lên|hoạt động)|chập chờn|\byếu\b|\bchậm\b|nguyên nhân|khắc phục|\bsửa\b|\bbị\b"),
+    ("What is", r"là gì|nghĩa là|là sao|định nghĩa|có nghĩa"),
     ("Top / review", r"\btop\b|tốt nhất|nên mua|review|đánh giá|có tốt không|bảng giá|\bgiá\b|loại nào"),
-    ("Hướng dẫn", r"cách|hướng dẫn|làm sao|làm thế nào|cài đặt|\bđổi\b|kiểm tra|thiết lập|kết nối|\blắp\b"),
+    ("How-to", r"cách|hướng dẫn|làm sao|làm thế nào|cài đặt|\bđổi\b|kiểm tra|thiết lập|kết nối|\blắp\b"),
 ]
 
 
@@ -79,7 +83,7 @@ def intent_of(kw):
     for name, rx in INTENT_RULES:
         if re.search(rx, k):
             return name
-    return "Khác"
+    return "Other"
 
 
 # ---------------------------------------------------------------- đọc sheet
@@ -93,13 +97,13 @@ def parse_articles(rows):
 
     arts = []
     for r in rows[1:]:
-        kw = g(r, "Keywords")
+        kw = re.sub(r"\s+", " ", g(r, "Keywords"))
         if not kw and not g(r, "Nhóm"):
             continue
         url = g(r, "URL xuất bản")
         arts.append({
-            "kw": kw, "nhom": g(r, "Nhóm") or "(Trống)", "nguoi_giao": g(r, "Người giao"), "type": g(r, "Type") or "(Trống)",
-            "pic": g(r, "PIC") or "(Trống)", "deadline": parse_date(g(r, "Deadline")), "status": g(r, "Trạng thái") or "(Trống)",
+            "kw": kw, "nhom": GROUP_EN.get(g(r, "Nhóm"), g(r, "Nhóm")) or "Ungrouped", "nguoi_giao": g(r, "Người giao"), "type": (g(r, "Type") or "").capitalize() or "Unknown",
+            "pic": g(r, "PIC") or "Unassigned", "deadline": parse_date(g(r, "Deadline")), "status": STATUS_EN.get(g(r, "Trạng thái"), g(r, "Trạng thái")) or "No status",
             "url": url, "path": norm_path(url) if url else "", "pub": parse_date(g(r, "Ngày xuất bản")),
             "sv": num_vn(g(r, "SV")), "docs": g(r, "Link docs"),
         })
@@ -116,7 +120,8 @@ def parse_leads(rows):
     if m:
         try:
             f = lambda s: dt.datetime.strptime(s, "%m/%d/%Y").strftime("%d/%m/%Y")
-            period = f"{f(m.group(1))} – trước {f(m.group(2))}"
+            e = dt.datetime.strptime(m.group(2), "%m/%d/%Y") - dt.timedelta(days=1)
+            period = f"{f(m.group(1))} – {e.strftime('%d/%m/%Y')}"
         except ValueError:
             period = f"{m.group(1)} – {m.group(2)}"
     head = [h.strip() for h in rows[hi]]
@@ -306,7 +311,19 @@ def build_report(raw, now=None):
             "rt": rt.get(k, {}) if a["url"] else {},
             "khtn": ld["khtn"] if ld else None, "don_tc": ld["don_tc"] if ld else None, "don_ht": ld["don_ht"] if ld else None,
         })
-    art_by_path = {a["path"]: o for a, o in zip(arts, out_arts) if a["path"]}
+    # ---- Làm sạch: cùng một URL xuất hiện nhiều dòng (bài Audit cập nhật lại bài cũ) -> chỉ giữ số liệu ở dòng mới nhất
+    by_path = defaultdict(list)
+    for a, o in zip(arts, out_arts):
+        if a["path"]:
+            by_path[a["path"]].append(o)
+    for path, lst in by_path.items():
+        if len(lst) > 1:
+            keep = max(lst, key=lambda o: (o["pub"] or "", o["id"]))
+            for o in lst:
+                if o is not keep:
+                    o.update({"g": {}, "a": {}, "gm": {}, "am": {}, "r": {}, "ru": {}, "rt": {}, "khtn": None, "don_tc": None, "don_ht": None,
+                              "dup": keep["kw"]})
+    art_by_path = {path: max(lst, key=lambda o: (o["pub"] or "", o["id"])) for path, lst in by_path.items()}
 
     # ---- 4 tuần GSC gần nhất đủ dữ liệu: CTR thấp (cửa sổ cố định)
     full = [i for i, w in enumerate(weeks) if w["gc"]]
@@ -332,7 +349,7 @@ def build_report(raw, now=None):
             if i >= thr and c / i < med * 0.6:
                 a = art_by_path.get(path)
                 low_ctr.append({"url": config.SITE_URL + path, "kw": a["kw"] if a else "", "nhom": a["nhom"] if a else "",
-                                "scope": "By Thanh" if path in my_paths else "Khác",
+                                "scope": "Mine" if path in my_paths else "Other",
                                 "impr": round(i), "clicks": round(c), "ctr": round(c / i, 4), "pos": round(pw / i, 1)})
         low_ctr.sort(key=lambda x: -x["impr"])
 
@@ -350,7 +367,7 @@ def build_report(raw, now=None):
         path = norm_path(v["page"])
         new_queries.append({"query": v["query"], "clicks": round(v["clicks"]), "impr": round(v["impr"]),
                             "pos": round(v["pw"] / v["impr"], 1) if v["impr"] else None, "page": v["page"] or "",
-                            "scope": "By Thanh" if path in my_paths else "Khác"})
+                            "scope": "Mine" if path in my_paths else "Other"})
 
     # ---- Topic Cluster: độ phủ
     coverage = []
@@ -363,7 +380,7 @@ def build_report(raw, now=None):
             gv = lambda c: (r[h[c]].strip() if c in h and h[c] < len(r) and r[h[c]] else "")
             if not gv("Keyword"):
                 continue
-            v = cg[gv("Nhóm chủ đề") or "(Trống)"]
+            v = cg[gv("Nhóm chủ đề") or "Ungrouped"]
             v["topics"].add(gv("Mã topic")); v["kws"] += 1
             sv = num_vn(gv("SV VN / tháng")) or 0
             v["sv"] += sv
@@ -376,9 +393,11 @@ def build_report(raw, now=None):
     # ---- Leads
     lead_rows = []
     for path, l in lp.items():
+        if not path.endswith(".html"):   # trang chuyên mục (vd. /tin-tuc/camera), không phải bài viết
+            continue
         a = art_by_path.get(path)
         lead_rows.append({"url": "https://" + re.sub(r"^https?://", "", l["url"]), "kw": a["kw"] if a else "",
-                          "nhom": a["nhom"] if a else "(Ngoài sheet)", "pic": a["pic"] if a else "",
+                          "nhom": a["nhom"] if a else "Not in sheet", "pic": a["pic"] if a else "",
                           "intent": a["intent"] if a else "", "id": a["id"] if a else None,
                           "khtn": l["khtn"], "don_tc": l["don_tc"], "don_ht": l["don_ht"],
                           "rate": round(l["don_tc"] / l["khtn"], 4) if l["khtn"] else None})
