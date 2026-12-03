@@ -210,6 +210,16 @@ def build_report(raw, now=None):
         if path in my_paths:
             add("mine", wi, "c", c); add("mine", wi, "i", i); add("mine", wi, "pw", (p or 0) * i)
 
+    # ---- Tổng By Thanh lấy sẵn (chế độ connector): thay cho tổng cộng từ từng trang
+    for key, ser, idx in (("mine_weekly", series, widx), ("mine_monthly", mseries, midx)):
+        rows = gsc.get(key)
+        if rows:
+            for k in ("c", "i", "pw"):
+                ser["mine"][k] = [None] * len(ser["mine"][k])
+            for per, c, i, p in rows:
+                if per in idx:
+                    add("mine", idx[per], "c", c, ser); add("mine", idx[per], "i", i, ser); add("mine", idx[per], "pw", (p or 0) * i, ser)
+
     # ---- GA4
     cols = ga4["columns"]
     ci = {c: i for i, c in enumerate(cols)}
@@ -308,6 +318,10 @@ def build_report(raw, now=None):
         pw = sum(v[2] for wi, v in wd.items() if wi in last4)
         if i > 0:
             p28.append((path, c, i, pw))
+    if not p28 and page_gm:   # chỉ có số theo tháng: dùng tháng gần nhất có dữ liệu
+        lm = max(mi for wd in page_gm.values() for mi in wd)
+        p28 = [(path, wd[lm][0], wd[lm][1], wd[lm][2]) for path, wd in page_gm.items() if lm in wd and wd[lm][1] > 0]
+        last4 = {i for i, w in enumerate(weeks) if w["s"] >= months[lm]["s"] and w["e"] <= months[lm]["e"]}
     low_ctr, low_info = [], {"min_impr": 0, "median_ctr": 0}
     ctrs = [c / i for _, c, i, _ in p28 if i >= 100]
     if p28 and ctrs:
@@ -378,6 +392,7 @@ def build_report(raw, now=None):
             "internet_groups": config.INTERNET_GROUPS, "audit_weeks": config.AUDIT_WINDOW_WEEKS,
             "has_rt": bool(raw.get("rank_tracker")),
             "gsc_source": "Ahrefs (dữ liệu GSC)" if config.GSC_SOURCE == "ahrefs" else "Google Search Console",
+            "notes": raw.get("notes", []), "art_monthly_only": bool(raw.get("art_monthly_only")),
             "low_window": [weeks[min(last4)]["s"], weeks[max(last4)]["e"]] if last4 else None,
         },
         "weeks": weeks, "months": months, "series": series, "mseries": mseries, "articles": out_arts, "statuses": STATUSES, "intents": INTENTS,

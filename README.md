@@ -47,3 +47,9 @@ Kết quả: `site/index.html`.
 - `templates/report.html`: giao diện (10 tab, bộ lọc kỳ, sáng/tối, 3 bộ màu, dùng tốt trên điện thoại). Mọi phép cộng theo kỳ chạy ngay trong trình duyệt.
 - `config.py`: tên sheet, project Ahrefs, mốc team bắt đầu, nhóm thuộc tab Internet…
 - `vendor/chart.umd.js`: Chart.js (MIT), được nhúng thẳng vào trang.
+
+## Cách report đang được cập nhật (không cần API key)
+
+Claude lấy số qua connector Ahrefs (dữ liệu Google Search Console) và Google Sheet, ghi vào `data/connector/`,
+rồi chạy `python build.py --connector` để xuất `docs/index.html`. GitHub Pages hiển thị thư mục `docs/` của nhánh `main`.
+Lịch tự cập nhật: 8h sáng thứ Hai (giờ Việt Nam), do Claude chạy.

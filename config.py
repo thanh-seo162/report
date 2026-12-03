@@ -34,5 +34,5 @@ INTERNET_GROUPS = ["Internet"]   # các giá trị cột "Nhóm" thuộc tab Int
 AUDIT_WINDOW_WEEKS = 4           # so sánh trước/sau khi audit
 
 SITE_URL = "https://fpt.vn"
-OUTPUT_HTML = os.getenv("OUTPUT_HTML", "site/index.html")
+OUTPUT_HTML = os.environ.get("OUTPUT_HTML", "docs/index.html")
 RAW_DIR = "data/raw"

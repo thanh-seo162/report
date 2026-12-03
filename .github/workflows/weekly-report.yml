@@ -1,8 +1,10 @@
 name: Cập nhật report SEO hàng tuần
 
 on:
-  schedule:
-    - cron: "0 1 * * 1"   # 01:00 UTC thứ Hai = 8:00 sáng thứ Hai giờ Việt Nam
+  # Lịch tự chạy đang tắt: hiện report được cập nhật bằng Claude qua connector (không cần API key).
+  # Muốn chạy bằng GitHub thay thế thì thêm secrets rồi bỏ dấu # ở 2 dòng dưới.
+  # schedule:
+  #   - cron: "0 1 * * 1"   # 01:00 UTC thứ Hai = 8:00 sáng thứ Hai giờ Việt Nam
   workflow_dispatch:       # cho phép bấm nút "Run workflow" để chạy tay
 
 permissions:
@@ -38,7 +40,7 @@ jobs:
           rm -f credentials.json
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: docs
 
   deploy:
     needs: build

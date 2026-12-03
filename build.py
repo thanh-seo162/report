@@ -34,6 +34,9 @@ def main():
     if "--sample" in args:
         from src.sample import make_sample
         raw = make_sample()
+    elif "--connector" in args:
+        from src.connector import load_raw
+        raw = load_raw()
     elif "--cached" in args:
         with open(os.path.join(config.RAW_DIR, "raw.json"), encoding="utf-8") as f:
             raw = json.load(f)

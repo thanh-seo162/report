@@ -63,6 +63,9 @@ nav.tabs::-webkit-scrollbar { display: none; }
 nav.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--text-2); padding: 9px 12px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
 nav.tabs button[aria-selected="true"] { color: var(--accent-ink); border-bottom-color: var(--accent); }
 main { max-width: 1280px; margin: 0 auto; padding: 20px; }
+.notes { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; margin-bottom: 14px; font-size: 13px; }
+.notes summary { cursor: pointer; font-weight: 600; }
+.notes ul { margin: 6px 0 2px 18px; padding: 0; }
 .banner { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-weight: 600; }
 section.tab { display: none; }
 section.tab.active { display: block; }
@@ -185,6 +188,7 @@ th[title] { text-decoration: underline dotted var(--text-3); text-underline-offs
 
 <main>
   <div class="banner" id="sampleBanner" hidden>Đây là DỮ LIỆU MẪU để xem thử giao diện. Số liệu thật sẽ có sau lần chạy đầu tiên trên GitHub.</div>
+  <details class="notes" id="notesBox" hidden><summary>Nguồn số liệu và giới hạn hiện tại</summary><ul id="notesList"></ul></details>
 
   <section class="tab" id="tab-overview">
     <div class="summary" id="sum-overview"></div>
@@ -685,7 +689,7 @@ const RENDER = {
     const pubNow = rows.filter(r => r.published);
     const cnt = (key, n) => pubNow.filter(r => buck(r[key]) === n).length;
     document.getElementById('rankChips').innerHTML = names.map(n => `<div class="chip"><b>${fmt.int(cnt('rank', n))}${pp ? `<span class="d">${delta(cnt('rank', n), cnt('rankp', n), n === 'Chưa có hạng' || n === 'Ngoài 50' ? 'down' : 'up')}</span>` : ''}</b><span>${n}</span></div>`).join('');
-    document.getElementById('sum-ranking').innerHTML = `Hạng tự động từ ${esc(D.meta.gsc_source)}: vị trí trung bình của <b>đúng từ khóa chính</b> trong tuần cuối của <b>${esc(p.label)}</b>${D.meta.has_rt ? ', kèm hạng Ahrefs Rank Tracker nếu từ khóa đang được theo dõi' : ''}. Có thể lệch vài bậc so với check tay.`;
+    document.getElementById('sum-ranking').innerHTML = D.meta.art_monthly_only ? `Hạng tự động từ ${esc(D.meta.gsc_source)}: <b>vị trí trung bình của cả bài viết</b> trên Google trong <b>${esc(p.label)}</b> (tính trên mọi từ khóa bài đang hiện). Đây là số theo tháng, nên khi chọn Tuần sẽ hiện hạng của tháng chứa tuần đó.` : `Hạng tự động từ ${esc(D.meta.gsc_source)}: vị trí trung bình của <b>đúng từ khóa chính</b> trong tuần cuối của <b>${esc(p.label)}</b>${D.meta.has_rt ? ', kèm hạng Ahrefs Rank Tracker nếu từ khóa đang được theo dõi' : ''}. Có thể lệch vài bậc so với check tay.`;
     const bs = buckets().filter(b => b.end >= D.meta.rank_from), ramp = ['--r1','--r2','--r3','--r4','--r5','--r0'].map(css);
     chart('c-rankdist', () => ({type: 'bar', data: {labels: bs.map(b => b.short), datasets: names.map((n, i) => barDS(n,
       bs.map(b => A.filter(a => isPub(a, b.end) && buck(rankAt(a.r, b)) === n).length), ramp[i], {stack: 's'}))},
@@ -941,6 +945,8 @@ document.querySelectorAll('.swatch').forEach(s => s.onclick = () => { root.datas
 syncControls(); initScopeSegs(); fillPeriods(); syncSeg();
 document.getElementById('subline').textContent = `Cập nhật ${D.meta.generated} (giờ VN) · ${nf.format(A.length)} bài trong sheet, ${nf.format(A.filter(a => a.url).length)} đã xuất bản`;
 document.getElementById('sampleBanner').hidden = !D.meta.sample;
+if ((D.meta.notes || []).length) { document.getElementById('notesBox').hidden = false;
+  document.getElementById('notesList').innerHTML = D.meta.notes.map(n => `<li>${esc(n)}</li>`).join(''); }
 document.getElementById('foot').innerHTML = `“By Thanh” = các bài có URL trong sheet Topic – Thanh. Tuần tính từ thứ Hai đến Chủ nhật; tháng/năm tính theo lịch dương. Nguồn: Google Sheet, ${esc(D.meta.gsc_source)}${D.meta.has_rt ? ', Ahrefs Rank Tracker' : ''}, GA4. Tự động cập nhật 8h sáng thứ Hai hàng tuần.`;
 const start = (location.hash || '').slice(1);
 showTab(TABS.some(t => t[0] === start) ? start : (LS.get('seo-tab') || 'overview'));
