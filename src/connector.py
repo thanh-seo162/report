@@ -5,6 +5,11 @@ Các file này được lấy qua connector (Ahrefs + Google Sheets) — không 
   leads.csv                               : tab Leads (url,KHTN,đơn TC,đơn HT; dòng đầu '#...' là bộ lọc ngày)
   gsc_series.csv                          : scope(site/blog/mine),kỳ(tuần=thứ Hai YYYY-MM-DD | tháng=YYYY-MM),clicks,impr,vị trí
   pages_YYYY-MM.txt                       : id bài,clicks,impr,vị trí — số GSC từng bài của sheet trong tháng
+  ga4_pages_weekly.csv                    : GA4 (Windsor.ai) tuần ISO × landingPage chứa /tin-tuc/:
+                                            isoYearIsoWeek,landingPage,sessions,totalUsers,screenPageViews,userEngagementDuration,keyEvents
+  ga4_site_weekly.csv                     : GA4 (Windsor.ai) toàn site theo tuần ISO, cùng các chỉ số
+  ga4_pages_monthly.csv, ga4_site_monthly.csv : như trên nhưng theo tháng (yearMonth, vd 202611)
+  Dòng 'site' theo tuần từ 2026-11-09 trong gsc_series.csv lấy qua Windsor.ai (Google Search Console, https://fpt.vn/).
 """
 import csv
 import datetime as dt
@@ -85,15 +90,43 @@ def load_raw(today=None):
                 for wk in sorted(set(mweeks)):
                     gsc["kw_weekly"].append([wk, kw, url, 0, i, round(pos, 1)])
 
+    ga4 = {"columns": ["isoYearIsoWeek", "landingPage", "sessions", "totalUsers", "screenPageViews",
+                       "userEngagementDuration", "keyEvents"], "rows": [], "month_rows": []}
+
+    def _num_rows(name, ndim):
+        if not os.path.exists(_p(name)):
+            return []
+        with open(_p(name), encoding="utf-8") as f:
+            return [r[:ndim] + [float(x) for x in r[ndim:]]
+                    for r in csv.reader(l for l in f if not l.startswith("#")) if r]
+    ga4["rows"] = _num_rows("ga4_pages_weekly.csv", 2)
+    site_rows = _num_rows("ga4_site_weekly.csv", 1)
+    if site_rows:
+        ga4["site_columns"] = ["isoYearIsoWeek"] + ga4["columns"][2:]
+        ga4["site_rows"] = site_rows
+    ga4["month_rows"] = _num_rows("ga4_pages_monthly.csv", 2)
+    site_m = _num_rows("ga4_site_monthly.csv", 1)
+    if site_rows or site_m:
+        ga4["site_columns"] = ["isoYearIsoWeek"] + ga4["columns"][2:]
+        ga4.setdefault("site_rows", [])
+        ga4["site_month_rows"] = site_m
+    ga4_weeks = sorted({r[0] for r in ga4["rows"]} | {r[0] for r in site_rows})
+
     notes = [
         "Số liệu lấy qua connector Ahrefs (dữ liệu Google Search Console) và Google Sheet.",
-        "Toàn web: Ahrefs mới có số đến hết 30/10/2026; Blog và By Thanh có đến 30/11/2026.",
+        "Toàn web: Ahrefs có số đến hết 30/10/2026; thêm 3 tuần 9/11–29/11/2026 lấy thẳng từ Google Search Console qua Windsor.ai.",
+        "Blog và By Thanh (GSC) có đến 30/11/2026.",
         "Số từng bài và thứ hạng (vị trí trung bình trên Google) hiện có theo tháng: tháng 10 và 11/2026.",
-        "Chưa có số GA4 (phiên, chuyển đổi) vì chưa kết nối GA4.",
     ]
+    if ga4_weeks:
+        notes.append("GA4 (phiên, người dùng, lượt xem, chuyển đổi) lấy qua Windsor.ai, hiện có các tuần "
+                     + ", ".join(f"{w[:4]}-W{w[4:]}" for w in ga4_weeks)
+                     + " (9/11–29/11/2026) và tháng 11/2026 tính từ 3/11 (thiếu ngày 1–2/11). Gói dùng thử Windsor chỉ cho lấy 30 ngày gần nhất, nên các kỳ trước chưa có số GA4.")
+        notes.append("Toàn web tháng 11/2026 (GSC) cũng tính từ 3/11; tháng 10/2026 toàn web chưa có số.")
+    else:
+        notes.append("Chưa có số GA4 (phiên, chuyển đổi).")
     return {"today": str(today), "fetched_at": dt.datetime.now().isoformat(timespec="seconds"),
             "sheets": {config.SHEET_ARTICLES: arts, config.SHEET_LEADS: leads, config.SHEET_CLUSTER: cluster},
             "gsc": gsc, "rank_tracker": [],
-            "ga4": {"columns": ["isoYearIsoWeek", "landingPage", "sessions", "totalUsers", "screenPageViews",
-                                "userEngagementDuration", "keyEvents"], "rows": [], "month_rows": []},
+            "ga4": ga4,
             "notes": notes, "art_monthly_only": True}
